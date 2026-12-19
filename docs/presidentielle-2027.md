@@ -2,7 +2,7 @@
 
 **Where the candidates split, traced to the source.**
 
-This branch (`presidentielle-2027`) is the first product version of Newsie. It is built on `main`'s scraping foundation plus PR #3's event core. The full research design (argument schemes, AIF, prediction tests) stays on `research/tracing-engine` and is pulled in only when v1 needs it. `snapshot/main-2026-12-19` keeps `main` as it was before this work.
+This branch (`presidentielle-2027`) is the first product version of Newsie. It is built on `main`'s scraping foundation plus PR #3's event core. The full research design (argument schemes, AIF, prediction tests) stays on `research/tracing-engine` and is pulled in only when v1 needs it. `newsie-scraping-v1` keeps `main` as it was before this work.
 
 Election dates: first round Sunday 18 April 2027, second round Sunday 2 May 2027; official campaign from 5 April 2027 (service-public.fr, info.gouv.fr).
 

@@ -1,6 +1,6 @@
 # newsie
 
-> **Branch `presidentielle-2027`.** This branch is Newsie v1 for the French presidential election (18 April and 2 May 2027): topic pages showing where the candidates split, traced to official sources. Scope, inputs, neutrality rules and timeline are in [`docs/presidentielle-2027.md`](docs/presidentielle-2027.md). The scraping foundation below is reused; the German digest front page will be replaced. Research design lives on `research/tracing-engine`; `main` as it was is saved on `snapshot/main-2026-12-19`.
+> **Branch `presidentielle-2027`.** This branch is Newsie v1 for the French presidential election (18 April and 2 May 2027): topic pages showing where the candidates split, traced to official sources. Scope, inputs, neutrality rules and timeline are in [`docs/presidentielle-2027.md`](docs/presidentielle-2027.md). The scraping foundation below is reused; the German digest front page will be replaced. Research design lives on `research/tracing-engine`; `main` as it was is saved on `newsie-scraping-v1`.
 
 
 Private, single-user **Berlin & Germany political news digest** agent.
