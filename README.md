@@ -44,6 +44,8 @@ Not every split is a disagreement. Newsie has to tell these apart, because they 
 
 On 17 December 2026 the Bundestag passed the rent law reform (Mietrechtspaket II). That same day, the tenants' association (Deutscher Mieterbund) and the landlords' association (Haus & Grund) each put out a statement. Both statements describe the same law, and their readings are opposite.
 
+**[Open the interactive demo](https://claude.ai/artifact/Sz88DgZq9PZdC21zUdFGP9)**: click any fact or claim to see its sources. The same page is in [`docs/demo/rent-reform.html`](docs/demo/rent-reform.html).
+
 ![Three shared facts about the rent reform in the middle, the tenants' association's claims on the left, the landlords' association's claims on the right; the grace-payment row is the fork](docs/demo/rent-reform.svg)
 
 The facts sit in the middle, weighted by how many **independent** sources report them. Each side's claims link back to the fact they rest on. One claim can rest on several facts: "right and necessary" rests on two, because the structure is a web. The **fork** is the grace-payment row: the same fact, read in opposite directions.
