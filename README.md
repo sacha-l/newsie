@@ -4,7 +4,7 @@
 
 For each story of the day, Newsie lays out the facts every outlet shares, then each outlet's version of the story on top of them. Every claim is clickable, down to the exact passage it rests on. The point is not to tell readers which side is right. The point is to show *which value system leads which source to which conclusion*, and whether what they're reading is actually grounded.
 
-> **Branch note (`research/tracing-engine`).** This README describes the new direction that came out of the design research. The running app on `main` is a Berlin & Germany political digest (RSS ingest → clusters → perspectives → divergence → Telegram HITL). Much of the plumbing it needs already exists there: full article text, claim extraction with source spans, origin detection and evidence labels. This branch turns that pipeline into a **tracing engine**. Nothing here is implemented yet; this file is the plan.
+> **Branch note (`research/tracing-engine`).** This README describes the new direction that came out of the design research. The running app on `main` is a Berlin & Germany political digest (RSS ingest → clusters → perspectives → divergence → Telegram HITL). Much of the plumbing it needs already exists there: full article text, claim extraction with source spans, origin detection and evidence labels. This branch turns that pipeline into a **tracing engine**. The event-resolution core from PR #3 is included. The phased build plan, and how the headline digest, events and full-text tracing fit together as one pipeline, is in [`docs/tracing-engine-plan.md`](./docs/tracing-engine-plan.md).
 
 ---
 
