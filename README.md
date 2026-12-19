@@ -1,10 +1,12 @@
 # Newsie
 
-**Where the candidates split, traced to the source.**
+**Where opinions split, traced back to the evidence.**
 
-Newsie is a news engine for the 2027 French presidential election (first round 18 April, second round 2 May 2027). Each big question of the campaign gets one page. The page shows the facts every side has to deal with, what each candidate and the people defending them claim about those facts, and the exact point where they **fork**. Every box can be clicked down to the passage it comes from.
+Newsie shows where opinions on a question diverge, and traces each opinion back to the factual evidence it rests on. For each question, one page shows the facts every side has to deal with, the positions people argue from those facts, and the exact point where they **fork**. Every box can be clicked down to the passage it comes from.
 
-It doesn't tell you who is right or who to vote for. It shows which values lead each camp to its conclusion, and lets you check every step.
+The first version is built around the 2027 French presidential election (first round 18 April, second round 2 May 2027). The election is the testing ground, not the product: it brings a lot of argued opinion on a few big questions in a short time. The engine itself is about divergence and evidence, not about candidates.
+
+It doesn't tell you who is right or who to vote for. It shows which values lead each position to its conclusion, and lets you check every step.
 
 > **Status:** planning and foundations. The scraping and claim pipeline works; the topic pages and the fact/claim/fork engine are being built. The plan is in [`docs/presidentielle-2027.md`](docs/presidentielle-2027.md).
 
@@ -15,9 +17,9 @@ It doesn't tell you who is right or who to vote for. It shows which values lead 
 | On the page | Where it comes from |
 |---|---|
 | **Shared facts**, each with "reported by N independent sources" | Official sources: INSEE, Cour des comptes, Conseil d'orientation des retraites, Haut Conseil des finances publiques, Banque de France, Eurostat, Légifrance |
-| **Claims** per candidate camp, each linked to the fact(s) it rests on | Candidates' programmes, speeches and interviews; party documents; opinion pieces (*tribunes*) and think-tank notes defending a position |
+| **Positions**, each made of claims linked to the fact(s) they rest on | Opinion pieces (*tribunes*), think-tank notes, candidates' and parties' statements: anyone arguing a position. A source is a speaker, not a team |
 | **The fork**: same fact, opposite readings | Computed from the links |
-| **Omissions**: a shared fact a camp never addresses | Computed from the links |
+| **Omissions**: a shared fact a position never addresses | Computed from the links |
 | Steps the engine filled in itself, marked **"guess"** | The engine |
 
 News outlets are used to find what is being debated and when, with short quotes and links only.
@@ -66,11 +68,11 @@ The full research notes, the reasoning-scheme catalogue and the validation tests
 
 ## Neutrality rules
 
-1. Every candidate gets the same treatment on every topic.
+1. Every position gets the same treatment on every question.
 2. No scores, rankings or "who's right".
 3. Every shared fact links to an official source; disputed figures are shown as disputed.
 4. Who approved each fact, and when, is shown on the page.
-5. Claim summaries use each camp's own terms and get a second review.
+5. Claim summaries use each position's own terms and get a second review.
 6. A visible way to report an error, with corrections logged.
 
 ## Previous versions

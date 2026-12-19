@@ -1,6 +1,6 @@
 # Newsie v1: Présidentielle 2027
 
-**Where the candidates split, traced to the source.**
+**Where opinions split, traced back to the evidence.**
 
 This branch (`presidentielle-2027`) is the first product version of Newsie. It is built on `main`'s scraping foundation plus PR #3's event core. The full research design (argument schemes, AIF, prediction tests) stays on `research/tracing-engine` and is pulled in only when v1 needs it. `newsie-scraping-v1` keeps `main` as it was before this work.
 
@@ -10,12 +10,14 @@ Election dates: first round Sunday 18 April 2027, second round Sunday 2 May 2027
 
 ## 1. What v1 is, in one line
 
-For each of the big questions of the election, one page shows the facts every side has to deal with, what each candidate and the people defending them claim, and the point where they fork. Every box can be clicked down to the passage it comes from.
+For each big question, one page shows the facts every side has to deal with, the positions argued from them, and the point where they fork. Every box can be clicked down to the passage it comes from.
+
+**The engine is about divergence and evidence, not about the election.** The election is a good environment to build it in: many argued opinions on a few questions, in a short time, with a public that wants to understand them. Candidates are one kind of speaker among others. Nothing in the engine is specific to elections, so the same engine can later run on any debated question.
 
 ## 2. Who it is for
 
 - **Voters who want to understand a debate before choosing**, not be told who to vote for.
-- **Journalists, students and teachers** who need a fast, sourced map of where the camps disagree.
+- **Journalists, students and teachers** who need a fast, sourced map of where positions disagree.
 
 Not for: daily news readers, campaign monitoring, misinformation tracking.
 
@@ -25,9 +27,9 @@ Not for: daily news readers, campaign monitoring, misinformation tracking.
 |---|---|
 | A **topic page** per question (6–8 topics) | A daily news feed |
 | **Shared facts** from official sources, each with "reported by N independent sources" | Any truth score, confidence score or ranking |
-| **Claims** per candidate camp, each linked to the fact(s) it rests on | Reasoning-scheme labels (Walton), AIF export |
+| **Positions**, each made of claims linked to the fact(s) they rest on | Reasoning-scheme labels (Walton), AIF export |
 | The **fork**: same fact, opposite readings | Predictions of coverage or results |
-| **Omissions**: a shared fact a camp never addresses | Voting advice or "which candidate matches you" |
+| **Omissions**: a shared fact a position never addresses | Voting advice or "which candidate matches you" |
 | Steps the engine filled in, marked **"guess"** | Video and social media (later, see §8) |
 | **Click-through** to the source passage | Full articles reproduced |
 | Weekly refresh, plus updates after big moments (debates, programme launches) | Real-time updates |
@@ -38,12 +40,12 @@ Before any new engine code, hand-build **one topic page** exactly like the rent-
 
 1. **Topic: pensions (*retraites*)**, decided 19 Dec 2026 because it has the deepest set of usable sources:
    - Shared facts: the COR annual report (11 June 2026, with open data), the Comité de suivi des retraites opinion (9 July 2026), Cour des comptes costings, and the legal status (the 2023 reform is suspended until January 2028).
-   - Claims: declared candidates have stated positions on the retirement age, from 60 to 65, plus contributions, minimum pension and funded pensions. Think tanks and op-eds argue each side.
+   - Claims: clearly argued positions on the retirement age (from 60 to 65 or no legal age), contribution periods, minimum pension and funded pensions, argued by think tanks, op-eds, unions, employers and candidates.
    - Benchmarks: existing comparison pages (Institut Montaigne, votons-2027.fr, LCP, Public Sénat) let us check Newsie's page against what others report.
 2. Shared facts: 3–5, each from an official source.
-3. Claims: one or two per camp, from candidates' own statements and published opinion pieces defending that camp's position.
+3. Positions: group the claims into a few positions by what they argue (for example "keep or raise the age" and "lower the age"), not by who said them. Each position shows two or three of its clearest claims, whoever made them.
 4. Mark the fork and any omission.
-5. **Test with 5–10 people** from §2. Pass: they can say where the camps split, and why, within about 10 seconds, and can find the source of any box.
+5. **Test with 5–10 people** from §2. Pass: they can say where the positions split, and why, within about 10 seconds, and can find the source of any box.
 
 Only if it passes do we automate. If it doesn't, change the page, not the engine.
 
@@ -55,7 +57,7 @@ Only if it passes do we automate. If it doesn't, change the page, not the engine
 | **Claims (leaves)** | Candidates' programmes, speeches and interviews; party documents; published opinion pieces (*tribunes*) and think-tank notes defending a position | Arguments are explicit and values are stated. Think-tank notes are usually free full text. |
 | **Context and discovery** | News outlets via RSS | Used to find what's being debated and when, not as the main source of claims. Short quotes and links only (paywalls, press publishers' rights). |
 
-Every source carries a written, disputable note on which camp or value system it speaks for. That note is shown with its claims and never used to rank anyone.
+Every source carries a written, disputable note on which value system it speaks from. That note is shown with its claims and never used to rank anyone.
 
 **Timing:** official programmes come late. They are published in the weeks and months before the first round, and the official candidate list only once the Conseil constitutionnel publishes it. Until then, claims come from declared candidates' speeches, interviews and party documents. Pages grow over time.
 
@@ -78,19 +80,20 @@ Every source carries a written, disputable note on which camp or value system it
 ```
 topics       id, slug, title, question
 roots        id, topic_id, text, source_url, span, reported_by (count), status
-camps        id, name, basis                -- written, disputable
-claims       (existing table) + topic_id, camp_id
+positions    id, topic_id, summary          -- grouped by what is argued, not by who
+speakers     id, name, kind, basis          -- candidate, think tank, union, columnist...; basis is written, disputable
+claims       (existing table) + topic_id, position_id, speaker_id
 links        claim_id, root_id, is_guess
 forks        topic_id, root_id, left_claim_id, right_claim_id
 ```
 
 ## 7. Neutrality rules (stricter than for news)
 
-1. **Same treatment for every candidate on every topic**: same number of claim slots, same source standards. A camp with nothing to say on a fact shows as an omission, not as missing.
+1. **Same treatment for every position on every question**: same number of claim slots, same source standards. A position with nothing to say on a fact shows as an omission, not as missing.
 2. **No scores, no rankings, no "who's right".**
 3. **Every shared fact links to an official source.** Disputed figures are shown as disputed, with both sources.
 4. **Approval is logged.** Who approved each shared fact, and when, is public on the page.
-5. **Wording check.** Claim summaries use each camp's own terms, and a second person reviews them before publishing.
+5. **Wording check.** Claim summaries use each position's own terms, and a second person reviews them before publishing.
 6. **A correction channel.** A visible way to flag an error, with fixes logged.
 
 ## 8. Deferred (lives on `research/tracing-engine` until needed)
@@ -106,14 +109,14 @@ forks        topic_id, root_id, left_claim_id, right_claim_id
 | When | What |
 |---|---|
 | Late Dec – mid Jan | Hand-built demo topic (§4); test with 5–10 people |
-| Mid Jan – Feb | French source registry; topic page in the web app; engine fills 6–8 topics from candidates' statements and opinion pieces; human approval of facts |
-| March | Official candidate list; ingest programmes as they're published; neutrality review of every page |
+| Mid Jan – Feb | French source registry; topic page in the web app; engine fills 6–8 topics from opinion pieces, think-tank notes and statements; human approval of facts |
+| March | Ingest programmes as they're published, as more claims; neutrality review of every page |
 | From 5 April | Official campaign: weekly refresh plus updates after debates |
-| 18 April / 2 May | First round / second round; second-round pages narrow to the two remaining candidates |
+| 18 April / 2 May | First round / second round; pages keep every position, whoever is still running |
 
 ## 10. Open decisions
 
-- Which 6–8 topics? Choose from what declared candidates actually debate, not from our guesses.
-- Which camps count before the official list (declared candidates only, or parties too)?
+- Which 6–8 topics? Choose the questions with the most argued opinion and the best official facts, not our guesses.
+- How positions are grouped: by hand for the demo, then proposed by the engine (Key Point Analysis style) and approved.
 - Who is the second reviewer for neutrality (§7.5)?
 - French only, or French with an English version?
