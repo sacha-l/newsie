@@ -36,7 +36,10 @@ Not for: daily news readers, campaign monitoring, misinformation tracking.
 
 Before any new engine code, hand-build **one topic page** exactly like the rent-reform demo on the research branch, with real sources.
 
-1. Pick the topic with the clearest official facts and the clearest split (pensions is the likely first: official projections exist and every camp has a position).
+1. **Topic: pensions (*retraites*)**, decided 19 Dec 2026 because it has the deepest set of usable sources:
+   - Shared facts: the COR annual report (11 June 2026, with open data), the Comité de suivi des retraites opinion (9 July 2026), Cour des comptes costings, and the legal status (the 2023 reform is suspended until January 2028).
+   - Claims: declared candidates have stated positions on the retirement age, from 60 to 65, plus contributions, minimum pension and funded pensions. Think tanks and op-eds argue each side.
+   - Benchmarks: existing comparison pages (Institut Montaigne, votons-2027.fr, LCP, Public Sénat) let us check Newsie's page against what others report.
 2. Shared facts: 3–5, each from an official source.
 3. Claims: one or two per camp, from candidates' own statements and published opinion pieces defending that camp's position.
 4. Mark the fork and any omission.
