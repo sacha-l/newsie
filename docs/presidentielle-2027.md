@@ -106,7 +106,7 @@ forks        topic_id, root_id, left_claim_id, right_claim_id
 2. **No scores, no rankings, no "who's right".**
 3. **Every shared fact links to an official source.** Disputed figures are shown as disputed, with both sources.
 4. **Approval is logged.** Who approved each shared fact, and when, is public on the page.
-5. **Wording check.** Claim summaries use each position's own terms, and a second person reviews them before publishing.
+5. **Wording check.** Claim summaries use each position's own terms. Until launch, the project owner reviews every page alone; a second reviewer is added before public launch (decided 19 Dec 2026).
 6. **A correction channel.** A visible way to flag an error, with fixes logged.
 
 ## 8. Deferred (lives on `research/tracing-engine` until needed)
@@ -131,5 +131,4 @@ forks        topic_id, root_id, left_claim_id, right_claim_id
 
 - Which 6–8 topics? Choose the questions with the most argued opinion and the best official facts, not our guesses.
 - How positions are grouped: by hand for the demo, then proposed by the engine (Key Point Analysis style) and approved.
-- Who is the second reviewer for neutrality (§7.5)?
-- French only, or French with an English version?
+- Who the second reviewer is, to be found before public launch (§7.5).
