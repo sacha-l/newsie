@@ -75,6 +75,19 @@ Every source carries a written, disputable note on which value system it speaks 
 | Web app | Shell | New topic page (from the demo), drop the German digest front page |
 | Telegram digest | Keep for internal review | Not the product |
 
+### French processing (decided 19 Dec 2026: French sources only, no translation)
+
+The engine processes French text directly. Translation is not built: it would add cost and change the wording of the passages people check. Language-specific spots to switch to French, none of them large:
+
+- `language` / `lang` defaults `"de"` → `"fr"` (`domain.py`, `db.py`)
+- Claim attribution verbs in `claims.py` (*a déclaré, a affirmé, selon, estime, juge, d'après*)
+- Stop words and place names in `events.py`
+- Postgres full-text search `'german'` → `'french'` (`migrations/003_postgres.sql`, `search.py`)
+- LLM prompts for claim extraction and stance: written in French, ask for French output
+- French test fixtures, so the suite checks the French path
+
+If any of these turns out costly, the fallback is to translate inside the engine only, and always show the original French passage.
+
 ### New, minimal data model
 
 ```
