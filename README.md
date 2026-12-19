@@ -1,160 +1,95 @@
-# newsie
+# Newsie
 
-> **Branch `presidentielle-2027`.** This branch is Newsie v1 for the French presidential election (18 April and 2 May 2027): topic pages showing where the candidates split, traced to official sources. Scope, inputs, neutrality rules and timeline are in [`docs/presidentielle-2027.md`](docs/presidentielle-2027.md). The scraping foundation below is reused; the German digest front page will be replaced. Research design lives on `research/tracing-engine`; `main` as it was is saved on `newsie-scraping-v1`.
+**Where the candidates split, traced to the source.**
 
+Newsie is a news engine for the 2027 French presidential election (first round 18 April, second round 2 May 2027). Each big question of the campaign gets one page. The page shows the facts every side has to deal with, what each candidate and the people defending them claim about those facts, and the exact point where they **fork**. Every box can be clicked down to the passage it comes from.
 
-Private, single-user **Berlin & Germany political news digest** agent.
+It doesn't tell you who is right or who to vote for. It shows which values lead each camp to its conclusion, and lets you check every step.
 
-**Topology:** Railway workers ↔ Supabase Postgres (+ pgvector) ↔ Telegram HITL  
-**This repo ships an offline demo** (fixture sources + hash embeddings + stub LLM) so you can run the full spine without API keys.
+> **Status:** planning and foundations. The scraping and claim pipeline works; the topic pages and the fact/claim/fork engine are being built. The plan is in [`docs/presidentielle-2027.md`](docs/presidentielle-2027.md).
 
-## Architecture
+---
 
-```mermaid
-flowchart TB
-  subgraph sources [Sources]
-    RSS[RSS_Atom_feeds]
-    HTTP[HTTP_readability]
-    PW[Playwright_fallback]
-  end
+## What a topic page shows
 
-  subgraph railway [Railway]
-    Ingest[Ingest_worker]
-    Digest[Digest_worker]
-    TgWorker[Telegram_worker]
-  end
+| On the page | Where it comes from |
+|---|---|
+| **Shared facts**, each with "reported by N independent sources" | Official sources: INSEE, Cour des comptes, Conseil d'orientation des retraites, Haut Conseil des finances publiques, Banque de France, Eurostat, Légifrance |
+| **Claims** per candidate camp, each linked to the fact(s) it rests on | Candidates' programmes, speeches and interviews; party documents; opinion pieces (*tribunes*) and think-tank notes defending a position |
+| **The fork**: same fact, opposite readings | Computed from the links |
+| **Omissions**: a shared fact a camp never addresses | Computed from the links |
+| Steps the engine filled in itself, marked **"guess"** | The engine |
 
-  subgraph supabase [Supabase]
-    DB[(Postgres_pgvector)]
-  end
+News outlets are used to find what is being debated and when, with short quotes and links only.
 
-  subgraph external [External_APIs]
-    Anthropic[Anthropic_LLM]
-    OpenAI[OpenAI_embeddings]
-  end
+What Newsie will **not** do: score, rank or predict; give voting advice; reproduce full articles.
 
-  Owner[Owner]
-  Telegram[Telegram_Bot]
+A worked example of the format, built by hand from four real sources on Germany's December 2026 rent reform, is on the research branch: [interactive demo](https://claude.ai/artifact/Sz88DgZq9PZdC21zUdFGP9) · [source](https://github.com/sacha-l/newsie/blob/research/tracing-engine/docs/demo/rent-reform.html). The first French topic page will be built the same way and tested with readers before the engine is automated.
 
-  RSS --> Ingest
-  HTTP --> Ingest
-  PW --> Ingest
-  Ingest --> DB
-  Digest --> DB
-  Digest --> Anthropic
-  Digest --> OpenAI
-  TgWorker --> DB
-  TgWorker --> Telegram
-  Telegram --> Owner
-  Owner -->|approve_reject_rate| Telegram
-```
-
-## Digest pipeline
+## How it works
 
 ```mermaid
 flowchart LR
-  Collect[Collect_RSS_first] --> Embed[Embed]
-  Embed --> Cluster[Cluster]
-  Cluster --> Spine[Factual_spine]
-  Spine --> Perspectives[Perspectives]
-  Perspectives --> Divergence[Divergence]
-  Divergence --> Events[Events]
-  Events --> Validate[Citation_validate]
-  Validate --> Preview[Telegram_preview]
-  Preview --> HITL{Owner_HITL}
-  HITL -->|approve| Publish[Publish]
-  HITL -->|reject| Draft[Keep_draft]
+  Ingest[Ingest_RSS_and_full_text] --> Origins[Wire_copies_count_once]
+  Origins --> Claims[Claims_with_source_spans]
+  Claims --> Evidence[Stance_and_evidence_labels]
+  Official[Official_sources] --> Roots[Shared_facts]
+  Roots --> HITL{Human_approval}
+  Evidence --> Links[Link_claims_to_facts]
+  HITL --> Links
+  Links --> Forks[Forks_and_omissions]
+  Forks --> Page[Topic_page]
 ```
 
-## Quick start — run the demo
+**Built and reused** (from the first version of Newsie):
+- RSS-first ingest with HTTP and Playwright fallback, full-text extraction, and a `partial` flag for paywalled teasers
+- Origin detection: wire copies and outlets in one publisher group count as one source
+- Claim extraction with character spans, claim type and speaker
+- Event joins that need a shared occurrence, not just shared words (PR #3)
+- Stance per claim and passage, with labels computed from counts by a fixed rule
+- Citation validator, human approval path, budgets, loop guards and a kill switch
+
+**To build** (see the plan): French source registry, topics, shared facts, claim-to-fact links, forks and omissions, and the topic page.
+
+## The method behind it
+
+The engine follows a simple model from argumentation research. **Shared facts** are the data. **Claims** are what each side concludes. The **link** between them is the reasoning, often left unstated. The structure is a web, not a tree: one claim can rest on several facts.
+
+- Toulmin (1958): data, claim and the warrant linking them
+- Dung (1995); Cayrol and Lagasquie-Schiex (2005): claims that attack and support each other
+- Habernal et al. (2018); Boltužić and Šnajder (2016): unstated steps are subjective, so **guessed steps are always marked**
+- Entman (1993): framing as choosing which facts to make salient, which is how **omissions** are found
+- IBM Key Point Analysis: grouping many claims into a few points with counts
+- NewsCube (2009), Perspectrum (2019): the closest earlier systems
+
+The full research notes, the reasoning-scheme catalogue and the validation tests are on [`research/tracing-engine`](https://github.com/sacha-l/newsie/tree/research/tracing-engine). They are pulled into this version only when it needs them.
+
+## Neutrality rules
+
+1. Every candidate gets the same treatment on every topic.
+2. No scores, rankings or "who's right".
+3. Every shared fact links to an official source; disputed figures are shown as disputed.
+4. Who approved each fact, and when, is shown on the page.
+5. Claim summaries use each camp's own terms and get a second review.
+6. A visible way to report an error, with corrections logged.
+
+## Previous versions
+
+| Branch | What it holds |
+|---|---|
+| [`newsie-scraping-v1`](https://github.com/sacha-l/newsie/tree/newsie-scraping-v1) | The first version: a private Berlin and Germany political digest (RSS ingest, clusters, perspectives, divergence, Telegram review). The scraping foundation this version reuses. |
+| [`research/tracing-engine`](https://github.com/sacha-l/newsie/tree/research/tracing-engine) | The research design: roots, leaves, links and forks; reasoning schemes; validation tests; the rent-reform demo. Updated as new research comes in. |
+| [`cursor-rework`](https://github.com/sacha-l/newsie/tree/cursor-rework) (PR #3) | The events rework. Its engine core is included here; social feeds and the event board are not. |
+
+## Running it
 
 ```bash
-cd newsie
-curl -LsSf https://astral.sh/uv/install.sh | sh   # if needed
-source ~/.local/bin/env
-
 uv sync --group dev
-uv run newsie demo
-```
-
-### Web UI
-
-```bash
-uv run newsie web --host 127.0.0.1 --port 8000
-# open http://127.0.0.1:8000
-# Run sample (fixtures) or Run live RSS (real Tagesschau/ZEIT/SPIEGEL/DW feeds)
-```
-
-### Live CLI fetch
-
-```bash
-uv run newsie live
-```
-
-### Persistence (Phase 2)
-
-Default: SQLite `newsie_data.db` via `DATABASE_URL`.  
-Supabase: set `DATABASE_URL` to your pooler URL and apply `migrations/001_init.sql` (enables `vector`).
-
-Vercel: `vercel deploy` / claim temporary deploys. Entry: `api/index.py`.  
-Note: anonymous `*.tmp.now` URLs often return **403 in browsers** — use local UI or claim the deployment.
-
-What you should see:
-
-1. A digest with factual spine, party perspectives, divergence, and events  
-2. Citation validation status `ok`  
-3. Auto-approve for demo (production waits on Telegram HITL)  
-4. A source reliability update after a demo rating  
-
-### Tests
-
-```bash
+uv run newsie demo                              # offline: fixtures, hash embeddings, stub LLM
+uv run newsie web --host 127.0.0.1 --port 8000  # web UI
+uv run newsie live                              # live RSS fetch
 uv run pytest -q
+uv run ruff check src tests && uv run mypy src
 ```
 
-### Other commands
-
-```bash
-uv run newsie run          # alias for demo offline
-uv run ruff check src tests
-uv run mypy src
-```
-
-## Guardrails (efficient loops)
-
-Aligned with [pstack](https://github.com/cursor/plugins/tree/main/pstack/skills) principles (`make-operations-idempotent`, `laziness-protocol`, `guard-the-context-window`):
-
-| Guard | Behavior |
-|-------|----------|
-| `LoopGuard` | Hard caps on ingest/cluster iteration counts |
-| `BudgetLedger` | Caps fetches, LLM tokens, pipeline steps; hard-stops |
-| `KillSwitch` | Aborts pipeline between steps |
-| Idempotent ingest | Same `content_hash` → no duplicate articles |
-| Idempotent HITL approve | Re-approve returns existing publication |
-| Bounded batches | `max_sources_per_run`, `max_articles_per_source`, `max_stories_per_digest` |
-| Untrusted content | Fetched text is data only (never executed) |
-| Citation validator | Blocks fabricated URLs before approve |
-
-## Stack
-
-| Layer | Choice |
-|-------|--------|
-| Language | Python 3.12 + uv |
-| Validation | Pydantic / pydantic-settings |
-| Demo embeddings | Deterministic hash vectors (1536-d) |
-| Prod embeddings | OpenAI `text-embedding-3-small` (interface ready) |
-| Prod LLM | Grok when `XAI_API_KEY` is set, otherwise the stub (demo) |
-| Quality | ruff, mypy, pytest |
-
-## Project layout
-
-```
-src/newsie/          # library + CLI
-tests/               # unit/integration tests
-data/                # seed source lists
-ops/RESTORE.md       # Supabase restore notes
-```
-
-## Production notes
-
-Set env vars (see `.env.example`): `DATABASE_URL`, `XAI_API_KEY`, `OPENAI_API_KEY`, `TELEGRAM_BOT_TOKEN`, budget caps. Deploy workers on **Railway**; DB on **Supabase**. Schedules are `pg_cron` and stage hand-off is `pgmq`.
+Production: Railway workers ↔ Supabase Postgres (+ pgvector) ↔ Telegram review. Environment variables are in `.env.example`, agent rules in [`AGENTS.md`](./AGENTS.md), and the feature log in [`FEATURES.md`](./FEATURES.md).
