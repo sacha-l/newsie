@@ -1,26 +1,29 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from email.utils import format_datetime
 
 from newsie.adapters.base import FetchContext
 from newsie.adapters.rss import RssAdapter
 from newsie.domain import AdapterKind, Source, SourceTier
 
-SAMPLE_FEED = """<?xml version="1.0"?>
+SAMPLE_FEED_TEMPLATE = """<?xml version="1.0"?>
 <rss version="2.0"><channel>
 <title>Test</title>
 <item>
   <title>Hello Berlin</title>
   <link>https://example.test/rss/1</link>
   <description>Body text</description>
-  <pubDate>Mon, 16 Nov 2026 10:00:00 +0100</pubDate>
+  <pubDate>{published}</pubDate>
 </item>
 </channel></rss>
 """
 
 
 def test_rss_adapter_parses_feed() -> None:
-    adapter = RssAdapter(fetch_text_fn=lambda _url: SAMPLE_FEED)
+    published = format_datetime(datetime.now(UTC) - timedelta(hours=1))
+    feed = SAMPLE_FEED_TEMPLATE.format(published=published)
+    adapter = RssAdapter(fetch_text_fn=lambda _url: feed)
     source = Source(
         id="t",
         name="T",
