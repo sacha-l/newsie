@@ -18,11 +18,38 @@ How to get from the current digest (`main`) and the open rework (PR #3) to the t
 
 From PR #3, worth keeping: event joins that need a shared occurrence, finer claim kinds (allegation, analysis, prediction, opinion), and the direct / partial / context support relation.
 
+## One pipeline, three layers
+
+The three pieces built so far are not competing products. They are three depths of the same pipeline, run as a funnel:
+
+| Layer | Came from | Input | Job | Cost |
+|-------|-----------|-------|-----|------|
+| **1. Headline digest** | the original digest | headlines + outlet tags | Breadth: what happened today, who covered it. The front page. | Cheap, every article |
+| **2. Events** | PR #3 | headlines + leads | Decide which articles describe the same occurrence. The event is the container the reader opens, and its shared occurrence is the first root. | Cheap, every article |
+| **3. Tracing** | the research | full text, chunked into claims | Depth: roots, leaves, links, divergence, forks. | Expensive, only events that pass the coverage gate |
+
+```mermaid
+flowchart LR
+  H[Headlines_all_articles] --> E[Events]
+  E --> G{Coverage_gate}
+  G -->|"6+ origins, 3+ positions"| T[Full_text_tracing]
+  G -->|below| D[Headline_digest_only]
+  T --> P[Story_page]
+  D --> P
+```
+
+How the tiers map onto the research:
+
+- **Reporting and official sources** supply roots: what happened, what was said, the figures.
+- **Opinion sources** (editorials, party sites) supply leaves, measured against those roots. That is the divergence from factual evidence.
+- **Outlet tags stay, as context, never as a score.** PR #3 dropped publisher placement to avoid scoring outlets. The engine needs to know which value system a leaf grows from, so the tag comes back as a labelled, disputable attribute (`spectrum_basis`), shown with the leaf and never used to rank anyone.
+
 ## Phase 0 — Settle the base (days)
 
-- Split PR #3: merge the event, claim-kind and support-relation work; move the social feeds, English headlines and trending topics into a separate PR.
+- Done on this branch: PR #3's engine commit (event joins, claim kinds, support relations) is cherry-picked here, and the RSS test no longer depends on the date.
+- Split the rest of PR #3: the event board can follow; move the social feeds, English headlines and trending topics into a separate PR.
 - Rewrite `docs/product.md` so it doesn't rule out the web of claims or the per-outlet value systems.
-- Fix `tests/test_rss.py`: its feed is dated 16 Nov 2026 with an 18-hour lookback, so it fails on any later day. Use a date relative to now.
+
 - Let new branches be created (the `mainrule` ruleset currently blocks it on every branch) and merge this README branch.
 
 **Done when:** `main` has the PR #3 core, tests pass on any date, and this plan is on `main`.
