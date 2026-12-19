@@ -1,0 +1,204 @@
+# Newsie v1 demo corpus: pensions (retraites).
+#
+# Each document's `text` is a short French summary, written for this corpus, of what
+# the source reports. It is not a copy of the source. Sentences marked with quotes
+# are short quotes as reported by the cited page. Check every line against `url`.
+#
+# kind: official | news | think_tank | politician | employer | economist
+#   official -> its sentences can become shared facts (roots)
+#   news     -> counts toward "reported by", never a claim
+#   others   -> their sentences are claims
+#
+# Positions are a first, arbitrary grouping by what is argued (not by who argues it).
+# Approval of roots is mocked in v1: every proposed root is approved automatically.
+
+topic:
+  slug: retraites
+  title: Retraites
+  question: "Faut-il revenir en arrière, garder ou relever l'âge de départ à la retraite ?"
+
+positions:
+  - id: baisser
+    label: "Revenir à 60 ou 62 ans"
+    cues: ["60 ans", "62 ans", "abroger", "abrogation", "revenir sur la réforme"]
+  - id: relever
+    label: "Garder ou relever l'âge (65 ans et plus)"
+    cues: ["65 ans", "67 ans", "relever l'âge", "reculer l'âge"]
+  - id: supprimer
+    label: "Supprimer l'âge légal, garder la durée"
+    cues: ["ne sert", "supprimer l'âge", "seule durée"]
+  - id: financer
+    label: "Financer par les cotisations"
+    cues: ["taux de cotisation", "cotisations patronales"]
+
+documents:
+  # ---- Official sources: shared facts ----
+  - id: cor-2026
+    speaker: Conseil d'orientation des retraites
+    kind: official
+    group: cor
+    date: 2026-06-11
+    url: https://www.cor-retraites.fr/rapports-du-cor/rapport-annuel-cor-juin-2026-evolutions-perspectives-retraites-france
+    text: >
+      En 2025, les dépenses de retraite représentent 422 milliards d'euros, soit 14,1 % du PIB.
+      Le COR prévoit un déficit du système de retraite de 2,4 % du PIB en 2070, contre 1,4 % dans son rapport précédent.
+      Cette dégradation s'explique surtout par la baisse de la fécondité, ramenée à 1,45 enfant par femme.
+      Le COR projette un déficit de 6,8 milliards d'euros en 2030.
+      Si l'ajustement reposait uniquement sur l'âge de départ, l'âge moyen de départ atteindrait 67 ans et 6 mois en 2070.
+
+  - id: ccomptes-2025
+    speaker: Cour des comptes
+    kind: official
+    group: ccomptes
+    date: 2025-03-01
+    # Cour des comptes estimate of March 2025, as reported by L'Essentiel de l'Éco.
+    url: https://lessentieldeleco.fr/10005-retraite-impots-salaire-le-comparateur-le-pen-lisnard-melenchon/
+    text: >
+      Rétablir l'ouverture des droits à 62 ans creuserait le déficit des retraites de 10,4 milliards d'euros en 2035.
+      Le déficit des retraites attendu en 2035 avoisine 15 milliards d'euros.
+
+  - id: lfss-2026
+    speaker: Loi de financement de la sécurité sociale 2026
+    kind: official
+    group: legifrance
+    date: 2025-12-01
+    url: https://cms.law/fr/fra/a-la-une/plfss-pour-2026-une-lettre-rectificative-pour-suspendre-la-reforme-des-retraites
+    text: >
+      La réforme des retraites de 2023 est suspendue jusqu'en janvier 2028.
+
+  # ---- News: reporting the facts (counts toward "reported by") ----
+  - id: lcp-retraites
+    speaker: LCP
+    kind: news
+    group: lcp
+    date: 2026-06-19
+    url: https://lcp.fr/actualites/presidentielle-2027-qui-propose-quoi-sur-les-retraites-437864
+    text: >
+      Le COR prévoit désormais un déficit du régime de retraites de 2,4 % du PIB en 2070, contre 1,4 % l'année dernière.
+      Sans nouvelle mesure, la réforme reprendrait son cours en 2028 vers les 64 ans.
+
+  - id: moneyvox-cor
+    speaker: MoneyVox
+    kind: news
+    group: moneyvox
+    date: 2026-06-11
+    url: https://www.moneyvox.fr/retraite/actualites/109256/que-dit-le-bilan-annuel-du-conseil-orientation-des-retraites-sur-le-systeme-francais
+    text: >
+      Le COR prévoit un déficit des retraites de 2,4 % du PIB en 2070.
+      La dégradation s'explique par la baisse de la natalité, avec une fécondité de 1,45.
+
+  - id: groupama-cor
+    speaker: Ma nouvelle vie (Groupama)
+    kind: news
+    group: groupama
+    date: 2026-06-11
+    url: https://manouvellevie.groupama.fr/s-informer-retraite/tout-savoir-age-depart-retraite/vers-une-retraite-a-67-6-ans-ce-que-dit-le-rapport-du-cor-2026
+    text: >
+      Le COR simule un ajustement par le seul âge de départ, qui conduirait à un âge moyen de 67 ans et 6 mois en 2070.
+      Le déficit prévu pour 2070 passe de 1,4 % à 2,4 % du PIB.
+
+  - id: lessentiel-comparateur
+    speaker: L'Essentiel de l'Éco
+    kind: news
+    group: lessentiel
+    date: 2026-12-18
+    url: https://lessentieldeleco.fr/10005-retraite-impots-salaire-le-comparateur-le-pen-lisnard-melenchon/
+    # Its Cour des comptes figure is the Cour's own entry above (taken from this page),
+    # so it is left out here: counting it again would count one origin twice.
+    text: >
+      Le COR projette un déficit de 6,8 milliards d'euros en 2030.
+
+  # ---- Claims: people arguing a position ----
+  - id: lfi
+    speaker: Jean-Luc Mélenchon (LFI)
+    kind: politician
+    basis: "Gauche radicale ; programme de La France insoumise"
+    position: baisser
+    url: https://lessentieldeleco.fr/10005-retraite-impots-salaire-le-comparateur-le-pen-lisnard-melenchon/
+    text: >
+      Il faut abroger la réforme, revenir d'abord à 62 ans, puis à 60 ans à taux plein après 40 annuités.
+      LFI chiffre l'abrogation à 9 milliards d'euros pour 2027.
+
+  - id: rn
+    speaker: Marine Le Pen (RN)
+    kind: politician
+    basis: "Droite nationaliste ; programme du Rassemblement national"
+    position: baisser
+    url: https://lessentieldeleco.fr/10005-retraite-impots-salaire-le-comparateur-le-pen-lisnard-melenchon/
+    text: >
+      L'abrogation de la réforme permettrait un départ entre 60 ans et 62 ans selon l'âge d'entrée dans la vie active.
+      « Nous sommes en mesure de financer totalement notre réforme. »
+
+  - id: lisnard
+    speaker: David Lisnard (Nouvelle Énergie)
+    kind: politician
+    basis: "Droite libérale ; Nouvelle Énergie"
+    position: relever
+    url: https://lessentieldeleco.fr/10005-retraite-impots-salaire-le-comparateur-le-pen-lisnard-melenchon/
+    text: >
+      Un âge légal de 65 ans est un « impératif national urgent ».
+      La démographie impose de relever l'âge : il n'y a plus que 1,7 cotisant par retraité, contre 5 autrefois.
+
+  - id: philippe
+    speaker: Édouard Philippe (Horizons)
+    kind: politician
+    basis: "Centre droit ; Horizons"
+    position: relever
+    url: https://www.francetransactions.com/actus/actualites-socio-economiques/presidentielle-2027-retraite.html
+    text: >
+      L'âge légal doit passer à 65 ans avec 45 annuités.
+
+  - id: medef
+    speaker: Medef
+    kind: employer
+    basis: "Organisation patronale"
+    position: relever
+    url: https://lessentieldeleco.fr/10005-retraite-impots-salaire-le-comparateur-le-pen-lisnard-melenchon/
+    text: >
+      L'âge légal doit être d'au moins 65 ans pour les générations nées à partir de 1968.
+
+  - id: ifrap
+    speaker: Fondation iFRAP
+    kind: think_tank
+    basis: "Think tank libéral, favorable à la baisse de la dépense publique"
+    position: relever
+    url: https://www.adcf.org/supprimer-age-legal-retraite-debat-presidentielle-2027/
+    text: >
+      Relever l'âge légal à 67 ans en 2040 rapporterait environ 50 milliards d'euros, contre moins de 25 milliards pour une durée de 184 trimestres.
+      Supprimer l'âge légal serait une diversion face à l'urgence démographique signalée par le COR.
+      Un retour aux règles d'avant 2010, à 60 ans, ajouterait 18 milliards d'euros au déficit des retraites.
+
+  - id: attal
+    speaker: Gabriel Attal
+    kind: politician
+    basis: "Centre ; ancien Premier ministre"
+    position: supprimer
+    url: https://www.adcf.org/supprimer-age-legal-retraite-debat-presidentielle-2027/
+    text: >
+      L'âge légal « ne sert plus à rien » : c'est la durée de cotisation qui doit compter.
+
+  - id: bardella
+    speaker: Jordan Bardella (RN)
+    kind: politician
+    basis: "Droite nationaliste ; Rassemblement national"
+    position: supprimer
+    url: https://www.adcf.org/supprimer-age-legal-retraite-debat-presidentielle-2027/
+    text: >
+      L'âge légal « ne sert à rien ».
+
+  - id: harribey
+    speaker: Jean-Marie Harribey (Économistes atterrés)
+    kind: economist
+    basis: "Économiste hétérodoxe, collectif de gauche"
+    position: financer
+    url: https://lessentieldeleco.fr/10005-retraite-impots-salaire-le-comparateur-le-pen-lisnard-melenchon/
+    text: >
+      Le déficit de 6,8 milliards d'euros prévu par le COR en 2030 se comble en relevant le taux de cotisation moyen de 21,7 % à environ 22,2 %.
+      Reculer l'âge légal ne crée pas d'emplois et peut même augmenter légèrement le chômage.
+
+# Related terms the engine treats as one (topic glossary).
+glossary:
+  - ["démographie", "démographique", "fécondité", "natalité", "cotisant", "cotisants"]
+  - ["âge", "âge légal", "âge de départ"]
+  - ["déficit", "déficits"]
+  - ["abroger", "abrogation", "rétablir", "retour", "revenir"]

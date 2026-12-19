@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="Newsie topic page on French pensions: shared facts from official sources, weighted by how many independent sources report them, the positions argued from them, and the forks where positions read the same fact differently. Click a fact to see the claims that rest on it. Like an argument map or a fact-check graphic, in French.">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f2,#2a201b);--fact:light-dark(#fff,#3a2e28);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5c524d,#b9aca5);--teal:light-dark(#0d7680,#4fb3bc);--claret:light-dark(#990f3d,#e0567f);--line:light-dark(#cbbdb6,#5a4b44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:28px 16px 48px}
+h1{font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px}
+h2{font-size:20px;margin:32px 0 12px}
+a{color:var(--teal)}
+.lede{color:var(--mute);max-width:66ch;margin:0 0 8px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 24px;margin:16px 0 8px;font-size:15px}
+.stats b{font-size:26px;display:block;line-height:1.1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>__QUESTION__</h1>
+<p class="lede">Les faits que toutes les positions doivent prendre en compte, pondérés par le nombre de sources indépendantes qui les rapportent, et pour chacun, les positions qui s'appuient dessus. Une <b style="color:var(--claret)">bifurcation</b> : le même fait, lu dans des directions opposées. Cliquez sur un fait.</p>
+<div class="stats" id="stats"></div>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+.facts{display:grid;gap:10px}
+.fact{all:unset;box-sizing:border-box;display:block;cursor:pointer;background:var(--fact);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.fact:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.fact.on{box-shadow:0 0 0 3px var(--teal)}
+.fact.fork{border-left:6px solid var(--claret);border-radius:0 12px 12px 0}
+.fact .t{font-weight:500}
+.fact .m{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--mute)}
+.dots{color:var(--teal);letter-spacing:2px}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.chip.fk{background:var(--claret);color:#fff;border-color:var(--claret)}
+#panel{position:sticky;top:12px;background:var(--card);border-radius:12px;padding:18px 20px;min-height:200px}
+#panel h3{margin:0 0 4px;font-size:18px}
+.pos{margin-top:14px}
+.pos b{display:block;font-size:14px}
+.claim{margin:6px 0 0;padding-left:12px;border-left:3px solid var(--teal)}
+.claim.g{border-left-style:dashed}
+.claim small{display:block;color:var(--mute);font-size:13px}
+.om{margin-top:14px;font-size:14px;color:var(--mute)}
+</style>
+<div class="grid">
+<div class="facts" id="facts"></div>
+<aside id="panel" aria-live="polite"></aside>
+</div>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.col{background:var(--card);border-radius:12px;padding:14px 16px}
+.col h3{margin:0 0 8px;font-size:16px}
+.un{color:var(--claret);font-size:13px}
+.foot{margin-top:28px;font-size:14px;color:var(--mute);max-width:75ch}
+</style>
+<h2>Les positions</h2>
+<div class="cols" id="cols"></div>
+<p class="foot">Version 1 du moteur Newsie, sur un petit corpus de démonstration : résumés en français de sources publiques, chacun relié à sa source. Les liens en pointillés sont devinés par le moteur. La validation des faits est simulée dans cette version. Les positions sont un premier regroupement, par ce qui est défendu et non par qui le défend. Aucun score, aucun classement.</p>
+</main>
+<script>
+{
+const D=__DATA__;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=D.pos_label;
+document.getElementById('stats').innerHTML=[[D.stats.roots,'faits partagés'],[D.stats.claims,'affirmations'],[D.stats.forks,'bifurcations'],[D.stats.unanchored,'sans fait partagé']].map(([n,l])=>`<span><b>${n}</b>${l}</span>`).join('');
+const posOf=r=>[...new Set(r.links.map(l=>D.claims[l.claim].position))];
+const facts=document.getElementById('facts');
+facts.innerHTML=D.roots.map((r,i)=>{const ps=posOf(r);return `<button class="fact${r.fork?' fork':''}" data-i="${i}"><div class="t">${esc(r.text)}</div><div class="m"><span><span class="dots">${'●'.repeat(r.reported_by)}</span> ${r.reported_by} source${r.reported_by>1?'s':''}</span><span>${esc(r.source)}</span>${r.fork?'<span class="chip fk">Bifurcation</span>':''}${ps.map(p=>`<span class="chip">${esc(P[p])}</span>`).join('')}</div></button>`}).join('');
+const panel=document.getElementById('panel');
+function show(i){const r=D.roots[i];document.querySelectorAll('.fact').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
+const byPos={};r.links.forEach(l=>{const c=D.claims[l.claim];(byPos[c.position]=byPos[c.position]||[]).push([c,l])});
+const body=Object.keys(byPos).length?Object.entries(byPos).map(([p,xs])=>`<div class="pos"><b>${esc(P[p])}</b>${xs.map(([c,l])=>`<div class="claim${l.kind==='guess'?' g':''}">${esc(c.text)}<small>${esc(c.speaker)} · ${l.kind==='guess'?'lien deviné':'s\'appuie sur ce fait'+(l.figures.length?' (chiffre commun : '+esc(l.figures.join(', '))+')':'')} · <a href="${esc(c.url)}">source</a></small></div>`).join('')}</div>`).join(''):'<p class="om">Aucune position ne s\'appuie sur ce fait pour l\'instant.</p>';
+panel.innerHTML=`<h3>${r.fork?'Bifurcation':'Fait partagé'}</h3><div>${esc(r.text)}</div><small style="color:var(--mute)">Source : <a href="${esc(r.url)}">${esc(r.source)}</a> · rapporté par ${r.reported_by} source(s) indépendante(s) · validé : ${esc(r.approved_by)}</small>${body}${r.omitted_by.length?`<div class="om">N'en parlent pas : ${r.omitted_by.map(p=>esc(P[p])).join(' · ')}</div>`:''}`}
+facts.addEventListener('click',e=>{const b=e.target.closest('.fact');if(!b)return;show(+b.dataset.i);if(matchMedia('(max-width:800px)').matches)panel.scrollIntoView({behavior:'smooth',block:'start'})});
+show(0);
+document.getElementById('cols').innerHTML=D.positions.map(p=>{const cs=Object.values(D.claims).filter(c=>c.position===p.id);return `<div class="col"><h3>${esc(p.label)}</h3>${cs.map(c=>`<div class="claim">${esc(c.text)}<small>${esc(c.speaker)}${c.basis?' · '+esc(c.basis):''} · <a href="${esc(c.url)}">source</a></small>${c.unanchored?'<div class="un">Ne s\'appuie sur aucun fait partagé</div>':''}</div>`).join('')}</div>`}).join('');
+}
+</script>
+</body>
+</html>

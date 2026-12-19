@@ -51,7 +51,9 @@ flowchart LR
 - Stance per claim and passage, with labels computed from counts by a fixed rule
 - Citation validator, human approval path, budgets, loop guards and a kill switch
 
-**To build** (see the plan): French source registry, topics, shared facts, claim-to-fact links, forks and omissions, and the topic page.
+**Tracing engine v1** (`src/newsie/tracing/`, branch `engine/retraites-v1`): reads a French topic corpus (`data/topics/retraites.yaml`) and produces shared facts with independent-source counts, claims grouped by position, claim-to-fact links (explicit when a figure is repeated, otherwise marked as a guess), forks, omissions and claims that rest on no shared fact, then renders the topic page. Every step is a plain rule, so the same corpus always gives the same page. Fact approval is mocked in v1.
+
+**Still to build** (see the plan): feeding the engine from live ingest instead of a hand-written corpus, an LLM step for claim extraction, and human approval of facts.
 
 ## The method behind it
 
@@ -87,6 +89,7 @@ The full research notes, the reasoning-scheme catalogue and the validation tests
 
 ```bash
 uv sync --group dev
+uv run newsie trace                             # tracing engine on the pensions corpus -> build/retraites.html
 uv run newsie demo                              # offline: fixtures, hash embeddings, stub LLM
 uv run newsie web --host 127.0.0.1 --port 8000  # web UI
 uv run newsie live                              # live RSS fetch

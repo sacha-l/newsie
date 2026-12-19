@@ -220,6 +220,27 @@ def cmd_report(_args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_trace(args: argparse.Namespace) -> int:
+    """Run the tracing engine on a topic corpus and write its page (and JSON)."""
+    from newsie.tracing import load_corpus, trace
+    from newsie.tracing.page import render, to_data
+
+    result = trace(load_corpus(args.corpus))
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render(result), encoding="utf-8")
+    data = to_data(result)
+    out.with_suffix(".json").write_text(
+        json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    s = data["stats"]
+    print(
+        f"{result.corpus.title}: {s['roots']} facts, {s['claims']} claims, "
+        f"{s['forks']} forks, {s['unanchored']} unanchored -> {out}"
+    )
+    return 0
+
+
 def cmd_web(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -264,6 +285,11 @@ def main(argv: list[str] | None = None) -> None:
         help="Fetch the last 30 days of seed feeds and write data/corpus/month.json",
     )
     p_capture.set_defaults(func=cmd_capture)
+
+    p_trace = sub.add_parser("trace", help="Trace a topic corpus: facts, claims, forks")
+    p_trace.add_argument("corpus", nargs="?", default="data/topics/retraites.yaml")
+    p_trace.add_argument("--out", default="build/retraites.html")
+    p_trace.set_defaults(func=cmd_trace)
 
     p_web = sub.add_parser("web", help="Serve web UI")
     p_web.add_argument("--host", default="127.0.0.1")
