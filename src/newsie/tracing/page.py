@@ -67,12 +67,22 @@ def to_data(t: TopicTrace) -> dict[str, Any]:
     }
 
 
-def render(t: TopicTrace) -> str:
+DEMO_FOOT = (
+    "Version 1 du moteur Newsie, sur un petit corpus de démonstration : résumés en français "
+    "de sources publiques, chacun relié à sa source. Les liens en pointillés sont devinés par "
+    "le moteur. La validation des faits est simulée dans cette version. Les positions sont un "
+    "premier regroupement, par ce qui est défendu et non par qui le défend. Aucun score, aucun "
+    "classement."
+)
+
+
+def render(t: TopicTrace, *, foot: str = DEMO_FOOT) -> str:
     data = to_data(t)
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return (
         _TEMPLATE.replace("__TITLE__", escape(f"Newsie : {data['title']}"))
         .replace("__QUESTION__", escape(data["question"]))
+        .replace("__FOOT__", escape(foot))
         .replace("__DATA__", payload)
     )
 

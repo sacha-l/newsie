@@ -1,0 +1,32 @@
+name: source health
+
+# Run by hand from the Actions tab. Fetches every feed in an edition's registry,
+# extracts three articles each, and uploads the report plus a live POC build.
+# Nothing is committed or published.
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: "Registry to check (fr or de)"
+        default: fr
+        required: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --group dev
+      - name: Check every feed
+        # Failures are expected for some feeds; the report says which.
+        run: uv run newsie validate-sources --edition "${{ inputs.edition }}" --json source-health.json || true
+      - name: Live POC run (feeds, events, social, tracing)
+        run: uv run newsie poc --live --edition "${{ inputs.edition }}" --out build/poc || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-health-${{ inputs.edition }}
+          path: |
+            source-health.json
+            build/poc/

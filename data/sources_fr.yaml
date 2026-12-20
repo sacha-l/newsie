@@ -1,0 +1,626 @@
+# French edition sources (Présidentielle 2027).
+#
+# spectrum is one value from a fixed set; spectrum_basis (in French, shown to readers) is the reason for that placement
+# and is shown to the reader. Every placement is an editorial judgement, open to dispute,
+# and is never used to rank or score a source.
+#
+# tier:
+#   reporting -> news desks. Count toward "reported by"; used to find what is debated.
+#   official  -> public bodies. Their sentences can become shared facts (proposed, then approved).
+#   opinion   -> think tanks, parties, opinion sites. Their sentences are claims.
+#
+# publisher_group: outlets in one group count as one independent origin.
+#
+# feed_check records how the feed address was found. It is not a health check.
+#   publisher  -> listed on the publisher's own feed page (checked 21 Dec 2026)
+#   directory  -> listed as working in a public feed directory (checked 21 Dec 2026)
+#   pattern    -> the site's standard feed address (WordPress /feed/, SPIP backend, Arc...)
+#   unverified -> best known address; run `newsie validate-sources --edition fr` first
+# Run `newsie validate-sources --edition fr` (or the "Source health" workflow) before
+# trusting any feed. Paywalled outlets store partial text and are flagged `partial`.
+#
+# Equal treatment: every main party gets a row, whether or not its feed is confirmed.
+
+sources:
+  # ---------- Public broadcasters and wires ----------
+  - id: franceinfo
+    name: franceinfo
+    homepage_url: https://www.francetvinfo.fr
+    feed_url: https://www.francetvinfo.fr/politique.rss
+    tier: reporting
+    spectrum: centre
+    spectrum_basis: "Rédaction de l'audiovisuel public (France Télévisions, Radio France). Placement : jugement éditorial, discutable."
+    publisher_group: service-public-audiovisuel
+    language: fr
+    feed_check: directory
+  - id: france24
+    name: France 24
+    homepage_url: https://www.france24.com/fr/
+    feed_url: https://www.france24.com/fr/france/rss
+    tier: reporting
+    spectrum: centre
+    spectrum_basis: "Chaîne publique internationale (France Médias Monde). Placement : jugement éditorial, discutable."
+    publisher_group: france-medias-monde
+    language: fr
+    feed_check: publisher
+  - id: rfi
+    name: RFI
+    homepage_url: https://www.rfi.fr/fr/
+    feed_url: https://www.rfi.fr/fr/france/rss
+    tier: reporting
+    spectrum: centre
+    spectrum_basis: "Radio publique internationale (France Médias Monde, même groupe que France 24 : comptées une fois). Placement : jugement éditorial, discutable."
+    publisher_group: france-medias-monde
+    language: fr
+    feed_check: publisher
+  - id: publicsenat
+    name: Public Sénat
+    homepage_url: https://www.publicsenat.fr
+    feed_url: https://www.publicsenat.fr/feed
+    tier: reporting
+    spectrum: centre
+    spectrum_basis: "Chaîne parlementaire du Sénat ; couvre tous les groupes. Placement : jugement éditorial, discutable."
+    publisher_group: publicsenat
+    language: fr
+    feed_check: unverified
+  - id: lcp
+    name: LCP Assemblée nationale
+    homepage_url: https://lcp.fr
+    feed_url: https://lcp.fr/rss.xml
+    tier: reporting
+    spectrum: centre
+    spectrum_basis: "Chaîne parlementaire de l'Assemblée nationale. Placement : jugement éditorial, discutable."
+    publisher_group: lcp
+    language: fr
+    feed_check: unverified
+
+  # ---------- National dailies and weeklies ----------
+  - id: lemonde
+    name: Le Monde
+    homepage_url: https://www.lemonde.fr
+    feed_url: https://www.lemonde.fr/politique/rss_full.xml
+    tier: reporting
+    spectrum: centre-left
+    spectrum_basis: "Quotidien de référence ; ligne souvent décrite comme de centre gauche. Nombreux articles payants. Discutable."
+    publisher_group: groupe-le-monde
+    language: fr
+    feed_check: directory
+  - id: lefigaro
+    name: Le Figaro
+    homepage_url: https://www.lefigaro.fr
+    feed_url: https://www.lefigaro.fr/rss/figaro_politique.xml
+    tier: reporting
+    spectrum: centre-right
+    spectrum_basis: "Quotidien national ; ligne souvent décrite comme de centre droit à droite. Nombreux articles payants. Discutable."
+    publisher_group: groupe-figaro
+    language: fr
+    feed_check: directory
+  - id: liberation
+    name: Libération
+    homepage_url: https://www.liberation.fr
+    feed_url: https://www.liberation.fr/arc/outboundfeeds/rss/category/politique/?outputType=xml
+    tier: reporting
+    spectrum: left
+    spectrum_basis: "Quotidien national ; ligne souvent décrite comme de gauche. Discutable."
+    publisher_group: liberation
+    language: fr
+    feed_check: directory
+  - id: lesechos
+    name: Les Echos
+    homepage_url: https://www.lesechos.fr
+    feed_url: https://syndication.lesechos.fr/rss/rss_france.xml
+    tier: reporting
+    spectrum: centre-right
+    spectrum_basis: "Quotidien économique ; ligne souvent décrite comme libérale sur l'économie. Payant. Discutable."
+    publisher_group: lvmh-medias
+    language: fr
+    feed_check: unverified
+  - id: leparisien
+    name: Le Parisien
+    homepage_url: https://www.leparisien.fr
+    feed_url: https://feeds.leparisien.fr/leparisien/rss/politique
+    tier: reporting
+    spectrum: centre
+    spectrum_basis: "Quotidien populaire ; même groupe que Les Echos, comptés une fois. Placement : jugement éditorial, discutable."
+    publisher_group: lvmh-medias
+    language: fr
+    feed_check: unverified
+  - id: lhumanite
+    name: L'Humanité
+    homepage_url: https://www.humanite.fr
+    feed_url: https://www.humanite.fr/sections/politique/feed
+    tier: reporting
+    spectrum: left
+    spectrum_basis: "Quotidien historiquement lié au Parti communiste ; ligne de gauche. Discutable."
+    publisher_group: humanite
+    language: fr
+    feed_check: unverified
+  - id: lacroix
+    name: La Croix
+    homepage_url: https://www.la-croix.com
+    feed_url: https://www.la-croix.com/RSS/UNIVERS_WFRA
+    tier: reporting
+    spectrum: centre
+    spectrum_basis: "Quotidien national d'un groupe catholique (Bayard). Placement : jugement éditorial, discutable."
+    publisher_group: bayard
+    language: fr
+    feed_check: unverified
+  - id: lopinion
+    name: L'Opinion
+    homepage_url: https://www.lopinion.fr
+    feed_url: https://www.lopinion.fr/feed
+    tier: reporting
+    spectrum: centre-right
+    spectrum_basis: "Quotidien à la ligne déclarée libérale et pro-européenne. Payant. Discutable."
+    publisher_group: lopinion
+    language: fr
+    feed_check: unverified
+  - id: mediapart
+    name: Mediapart
+    homepage_url: https://www.mediapart.fr
+    feed_url: https://www.mediapart.fr/articles/feed
+    tier: reporting
+    spectrum: left
+    spectrum_basis: "Site d'investigation ; ligne souvent décrite comme de gauche. Entièrement payant, texte partiel. Discutable."
+    publisher_group: mediapart
+    language: fr
+    feed_check: unverified
+  - id: lepoint
+    name: Le Point
+    homepage_url: https://www.lepoint.fr
+    feed_url: https://www.lepoint.fr/politique/rss.xml
+    tier: reporting
+    spectrum: centre-right
+    spectrum_basis: "Hebdomadaire ; ligne souvent décrite comme de centre droit. Discutable."
+    publisher_group: artemis
+    language: fr
+    feed_check: unverified
+  - id: lobs
+    name: L'Obs
+    homepage_url: https://www.nouvelobs.com
+    feed_url: https://www.nouvelobs.com/politique/rss.xml
+    tier: reporting
+    spectrum: centre-left
+    spectrum_basis: "Hebdomadaire du groupe Le Monde, compté une fois avec lui. Discutable."
+    publisher_group: groupe-le-monde
+    language: fr
+    feed_check: unverified
+  - id: lexpress
+    name: L'Express
+    homepage_url: https://www.lexpress.fr
+    feed_url: https://www.lexpress.fr/arc/outboundfeeds/rss/politique.xml
+    tier: reporting
+    spectrum: centre
+    spectrum_basis: "Hebdomadaire ; ligne souvent décrite comme centriste et libérale. Discutable."
+    publisher_group: lexpress
+    language: fr
+    feed_check: pattern
+  - id: marianne
+    name: Marianne
+    homepage_url: https://www.marianne.net
+    feed_url: https://www.marianne.net/rss.xml
+    tier: reporting
+    spectrum: centre-left
+    spectrum_basis: "Hebdomadaire à la ligne souverainiste et républicaine, difficile à placer sur un seul axe. Discutable."
+    publisher_group: marianne
+    language: fr
+    feed_check: directory
+  - id: valeursactuelles
+    name: Valeurs actuelles
+    homepage_url: https://www.valeursactuelles.com
+    feed_url: https://www.valeursactuelles.com/feed
+    tier: reporting
+    spectrum: right
+    spectrum_basis: "Hebdomadaire ; ligne souvent décrite comme de droite conservatrice. Discutable."
+    publisher_group: valeurs-actuelles
+    language: fr
+    feed_check: unverified
+  - id: lejdd
+    name: Le Journal du dimanche
+    homepage_url: https://www.lejdd.fr
+    feed_url: https://www.lejdd.fr/rss.xml
+    tier: reporting
+    spectrum: right
+    spectrum_basis: "Hebdomadaire du dimanche, groupe contrôlé par Bolloré (avec CNews et Europe 1, comptés une fois) ; ligne souvent décrite comme de droite. Discutable."
+    publisher_group: groupe-bollore
+    language: fr
+    feed_check: unverified
+  - id: cnews
+    name: CNews
+    homepage_url: https://www.cnews.fr
+    feed_url: https://www.cnews.fr/rss/categorie/france
+    tier: reporting
+    spectrum: right
+    spectrum_basis: "Chaîne d'information du groupe contrôlé par Bolloré ; ligne souvent décrite comme de droite. Discutable."
+    publisher_group: groupe-bollore
+    language: fr
+    feed_check: unverified
+  - id: europe1
+    name: Europe 1
+    homepage_url: https://www.europe1.fr
+    feed_url: https://www.europe1.fr/rss.xml
+    tier: reporting
+    spectrum: right
+    spectrum_basis: "Radio du groupe contrôlé par Bolloré, comptée une fois avec CNews et le JDD. Discutable."
+    publisher_group: groupe-bollore
+    language: fr
+    feed_check: unverified
+  - id: bfmtv
+    name: BFMTV
+    homepage_url: https://www.bfmtv.com
+    feed_url: https://www.bfmtv.com/rss/politique/
+    tier: reporting
+    spectrum: centre
+    spectrum_basis: "Chaîne d'information en continu. Placement : jugement éditorial, discutable."
+    publisher_group: bfm
+    language: fr
+    feed_check: unverified
+  - id: 20minutes
+    name: 20 Minutes
+    homepage_url: https://www.20minutes.fr
+    feed_url: https://www.20minutes.fr/feeds/rss-politique.xml
+    tier: reporting
+    spectrum: centre
+    spectrum_basis: "Quotidien gratuit, information générale. Placement : jugement éditorial, discutable."
+    publisher_group: 20minutes
+    language: fr
+    feed_check: unverified
+  - id: huffpost
+    name: HuffPost France
+    homepage_url: https://www.huffingtonpost.fr
+    feed_url: https://www.huffingtonpost.fr/politique/rss_headline.xml
+    tier: reporting
+    spectrum: centre-left
+    spectrum_basis: "Site d'information du groupe Le Monde, compté une fois avec lui. Discutable."
+    publisher_group: groupe-le-monde
+    language: fr
+    feed_check: unverified
+  - id: slate
+    name: Slate.fr
+    homepage_url: https://www.slate.fr
+    feed_url: https://www.slate.fr/rss.xml
+    tier: reporting
+    spectrum: centre-left
+    spectrum_basis: "Magazine en ligne ; ligne souvent décrite comme de centre gauche. Discutable."
+    publisher_group: slate
+    language: fr
+    feed_check: unverified
+  - id: ouestfrance
+    name: Ouest-France
+    homepage_url: https://www.ouest-france.fr
+    feed_url: https://www.ouest-france.fr/rss/une
+    tier: reporting
+    spectrum: regional
+    spectrum_basis: "Premier quotidien régional. Classé régional pour garder l'information locale visible."
+    publisher_group: sipa-ouest-france
+    language: fr
+    feed_check: unverified
+  - id: ladepeche
+    name: La Dépêche du Midi
+    homepage_url: https://www.ladepeche.fr
+    feed_url: https://www.ladepeche.fr/rss.xml
+    tier: reporting
+    spectrum: regional
+    spectrum_basis: "Quotidien régional du Sud-Ouest. Classé régional pour garder l'information locale visible."
+    publisher_group: groupe-la-depeche
+    language: fr
+    feed_check: unverified
+
+  # ---------- Opinion and analysis sites (claims) ----------
+  - id: theconversation
+    name: The Conversation France
+    homepage_url: https://theconversation.com/fr
+    feed_url: https://theconversation.com/fr/articles.atom
+    tier: opinion
+    spectrum: centre
+    spectrum_basis: "Analyses signées par des universitaires ; chaque auteur défend son point de vue. Discutable."
+    publisher_group: theconversation
+    language: fr
+    feed_check: pattern
+  - id: mondediplo
+    name: Le Monde diplomatique
+    homepage_url: https://www.monde-diplomatique.fr
+    feed_url: https://www.monde-diplomatique.fr/rss/
+    tier: opinion
+    spectrum: left
+    spectrum_basis: "Mensuel d'analyse ; ligne souvent décrite comme de gauche. Groupe Le Monde, compté une fois avec lui. Discutable."
+    publisher_group: groupe-le-monde
+    language: fr
+    feed_check: unverified
+  - id: reporterre
+    name: Reporterre
+    homepage_url: https://reporterre.net
+    feed_url: https://reporterre.net/spip.php?page=backend
+    tier: opinion
+    spectrum: left
+    spectrum_basis: "Site d'information écologiste à la ligne déclarée. Discutable."
+    publisher_group: reporterre
+    language: fr
+    feed_check: pattern
+  - id: contrepoints
+    name: Contrepoints
+    homepage_url: https://www.contrepoints.org
+    feed_url: https://www.contrepoints.org/feed
+    tier: opinion
+    spectrum: right
+    spectrum_basis: "Site d'opinion à la ligne libérale déclarée. Discutable."
+    publisher_group: contrepoints
+    language: fr
+    feed_check: pattern
+  - id: causeur
+    name: Causeur
+    homepage_url: https://www.causeur.fr
+    feed_url: https://www.causeur.fr/feed
+    tier: opinion
+    spectrum: right
+    spectrum_basis: "Mensuel et site d'opinion ; ligne souvent décrite comme conservatrice. Discutable."
+    publisher_group: causeur
+    language: fr
+    feed_check: pattern
+  - id: legrandcontinent
+    name: Le Grand Continent
+    homepage_url: https://legrandcontinent.eu/fr/
+    feed_url: https://legrandcontinent.eu/fr/feed/
+    tier: opinion
+    spectrum: centre
+    spectrum_basis: "Revue de politique européenne et de stratégie, pro-européenne. Discutable."
+    publisher_group: legrandcontinent
+    language: fr
+    feed_check: pattern
+
+  # ---------- Think tanks (claims) ----------
+  - id: montaigne
+    name: Institut Montaigne
+    homepage_url: https://www.institutmontaigne.org
+    feed_url: https://www.institutmontaigne.org/rss.xml
+    tier: opinion
+    spectrum: centre-right
+    spectrum_basis: "Think tank financé surtout par des entreprises ; défend des positions libérales sur l'économie. Discutable."
+    publisher_group: montaigne
+    language: fr
+    feed_check: unverified
+  - id: terranova
+    name: Terra Nova
+    homepage_url: https://tnova.fr
+    feed_url: https://tnova.fr/feed/
+    tier: opinion
+    spectrum: centre-left
+    spectrum_basis: "Think tank progressiste. Discutable."
+    publisher_group: terranova
+    language: fr
+    feed_check: pattern
+  - id: jeanjaures
+    name: Fondation Jean-Jaurès
+    homepage_url: https://www.jean-jaures.org
+    feed_url: https://www.jean-jaures.org/feed/
+    tier: opinion
+    spectrum: centre-left
+    spectrum_basis: "Fondation proche du Parti socialiste ; publie études et sondages. Discutable."
+    publisher_group: jeanjaures
+    language: fr
+    feed_check: pattern
+  - id: fondapol
+    name: Fondapol
+    homepage_url: https://www.fondapol.org
+    feed_url: https://www.fondapol.org/feed/
+    tier: opinion
+    spectrum: centre-right
+    spectrum_basis: "Fondation à la ligne libérale et pro-européenne. Discutable."
+    publisher_group: fondapol
+    language: fr
+    feed_check: pattern
+  - id: ifrap
+    name: Fondation iFRAP
+    homepage_url: https://www.ifrap.org
+    feed_url: https://www.ifrap.org/rss.xml
+    tier: opinion
+    spectrum: right
+    spectrum_basis: "Think tank qui défend la baisse de la dépense publique. Discutable."
+    publisher_group: ifrap
+    language: fr
+    feed_check: unverified
+  - id: ofce
+    name: OFCE (Sciences Po)
+    homepage_url: https://www.ofce.sciences-po.fr
+    feed_url: https://www.ofce.sciences-po.fr/blog/feed/
+    tier: opinion
+    spectrum: centre-left
+    spectrum_basis: "Centre universitaire de recherche économique ; son blog défend des positions. Discutable."
+    publisher_group: ofce
+    language: fr
+    feed_check: unverified
+  - id: laboetie
+    name: Institut La Boétie
+    homepage_url: https://institutlaboetie.fr
+    feed_url: https://institutlaboetie.fr/feed/
+    tier: opinion
+    spectrum: left
+    spectrum_basis: "Think tank fondé par La France insoumise. Discutable."
+    publisher_group: lfi
+    language: fr
+    feed_check: pattern
+
+  # ---------- Parties (claims). Equal treatment: one row each. ----------
+  - id: lfi
+    name: La France insoumise
+    homepage_url: https://lafranceinsoumise.fr
+    feed_url: https://lafranceinsoumise.fr/feed/
+    tier: opinion
+    spectrum: party
+    spectrum_basis: "Site du parti. Parle au nom du parti ; compté une fois avec l'Institut La Boétie."
+    publisher_group: lfi
+    language: fr
+    feed_check: pattern
+  - id: pcf
+    name: Parti communiste français
+    homepage_url: https://www.pcf.fr
+    feed_url: https://www.pcf.fr/rss
+    tier: opinion
+    spectrum: party
+    spectrum_basis: "Site du parti. Parle au nom du parti."
+    language: fr
+    feed_check: unverified
+  - id: ps
+    name: Parti socialiste
+    homepage_url: https://www.parti-socialiste.fr
+    feed_url: https://www.parti-socialiste.fr/feed/
+    tier: opinion
+    spectrum: party
+    spectrum_basis: "Site du parti. Parle au nom du parti."
+    language: fr
+    feed_check: unverified
+  - id: ecologistes
+    name: Les Écologistes
+    homepage_url: https://lesecologistes.fr
+    feed_url: https://lesecologistes.fr/feed/
+    tier: opinion
+    spectrum: party
+    spectrum_basis: "Site du parti. Parle au nom du parti."
+    language: fr
+    feed_check: unverified
+  - id: renaissance
+    name: Renaissance
+    homepage_url: https://parti-renaissance.fr
+    feed_url: https://parti-renaissance.fr/feed/
+    tier: opinion
+    spectrum: party
+    spectrum_basis: "Site du parti. Parle au nom du parti."
+    language: fr
+    feed_check: unverified
+  - id: modem
+    name: MoDem
+    homepage_url: https://www.mouvementdemocrate.fr
+    feed_url: https://www.mouvementdemocrate.fr/feed/
+    tier: opinion
+    spectrum: party
+    spectrum_basis: "Site du parti. Parle au nom du parti."
+    language: fr
+    feed_check: unverified
+  - id: horizons
+    name: Horizons
+    homepage_url: https://horizonsleparti.fr
+    feed_url: https://horizonsleparti.fr/feed/
+    tier: opinion
+    spectrum: party
+    spectrum_basis: "Site du parti. Parle au nom du parti."
+    language: fr
+    feed_check: unverified
+  - id: lr
+    name: Les Républicains
+    homepage_url: https://republicains.fr
+    feed_url: https://republicains.fr/feed/
+    tier: opinion
+    spectrum: party
+    spectrum_basis: "Site du parti. Parle au nom du parti."
+    language: fr
+    feed_check: unverified
+  - id: rn
+    name: Rassemblement national
+    homepage_url: https://rassemblementnational.fr
+    feed_url: https://rassemblementnational.fr/feed/
+    tier: opinion
+    spectrum: party
+    spectrum_basis: "Site du parti. Parle au nom du parti."
+    language: fr
+    feed_check: unverified
+  - id: reconquete
+    name: Reconquête
+    homepage_url: https://www.parti-reconquete.fr
+    feed_url: https://www.parti-reconquete.fr/feed/
+    tier: opinion
+    spectrum: party
+    spectrum_basis: "Site du parti. Parle au nom du parti."
+    language: fr
+    feed_check: unverified
+
+  # ---------- Official sources (shared facts, proposed then approved) ----------
+  - id: viepublique
+    name: Vie publique (actualités)
+    homepage_url: https://www.vie-publique.fr
+    feed_url: https://www.vie-publique.fr/actualites-feeds.xml
+    tier: official
+    spectrum: official
+    spectrum_basis: "Service public d'information (DILA). Officiel, donc pas neutre par définition ; montré comme officiel."
+    publisher_group: dila
+    language: fr
+    feed_check: publisher
+  - id: viepublique-lois
+    name: Vie publique (lois)
+    homepage_url: https://www.vie-publique.fr/lois
+    feed_url: https://www.vie-publique.fr/lois-feeds.xml
+    tier: official
+    spectrum: official
+    spectrum_basis: "Résumés officiels des projets de loi et des lois (DILA), comptés une fois avec Vie publique."
+    publisher_group: dila
+    language: fr
+    feed_check: publisher
+  - id: viepublique-discours
+    name: Vie publique (discours)
+    homepage_url: https://www.vie-publique.fr/discours
+    feed_url: https://www.vie-publique.fr/discours-feeds.xml
+    tier: official
+    spectrum: official
+    spectrum_basis: "Transcriptions officielles de discours publics (DILA), comptées une fois avec Vie publique."
+    publisher_group: dila
+    language: fr
+    feed_check: publisher
+  - id: senat-presse
+    name: Sénat (communiqués)
+    homepage_url: https://www.senat.fr
+    feed_url: https://www.senat.fr/rss/presse.rss
+    tier: official
+    spectrum: official
+    spectrum_basis: "Communiqués du Sénat."
+    publisher_group: senat
+    language: fr
+    feed_check: directory
+  - id: senat-textes
+    name: Sénat (textes)
+    homepage_url: https://www.senat.fr
+    feed_url: https://www.senat.fr/rss/textes.rss
+    tier: official
+    spectrum: official
+    spectrum_basis: "Textes déposés au Sénat, comptés une fois avec ses communiqués."
+    publisher_group: senat
+    language: fr
+    feed_check: directory
+  - id: insee
+    name: INSEE (publications)
+    homepage_url: https://www.insee.fr
+    feed_url: https://www.insee.fr/fr/flux/2
+    tier: official
+    spectrum: official
+    spectrum_basis: "Institut national de la statistique."
+    publisher_group: insee
+    language: fr
+    feed_check: directory
+  - id: ccomptes
+    name: Cour des comptes
+    homepage_url: https://www.ccomptes.fr
+    feed_url: https://www.ccomptes.fr/fr/rss/publications
+    tier: official
+    spectrum: official
+    spectrum_basis: "Cour des comptes ; chiffre le coût des politiques publiques."
+    publisher_group: ccomptes
+    language: fr
+    feed_check: unverified
+  - id: assemblee
+    name: Assemblée nationale (actualités)
+    homepage_url: https://www.assemblee-nationale.fr
+    feed_url: https://www.assemblee-nationale.fr/dyn/rss/actualites
+    tier: official
+    spectrum: official
+    spectrum_basis: "Actualités de l'Assemblée nationale."
+    publisher_group: assemblee
+    language: fr
+    feed_check: unverified
+  - id: infogouv
+    name: Gouvernement (info.gouv.fr)
+    homepage_url: https://www.info.gouv.fr
+    feed_url: https://www.info.gouv.fr/rss/actualites.rss
+    tier: official
+    spectrum: official
+    spectrum_basis: "Actualités du gouvernement. Officiel, donc pas neutre par définition ; montré comme officiel."
+    publisher_group: gouvernement
+    language: fr
+    feed_check: unverified

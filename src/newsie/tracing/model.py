@@ -48,6 +48,7 @@ class Corpus:
     positions: tuple[Position, ...]
     documents: tuple[Document, ...]
     glossary: tuple[tuple[str, ...], ...] = ()
+    keywords: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -147,4 +148,5 @@ def load_corpus(path: str | Path) -> Corpus:
         positions=positions,
         documents=tuple(docs),
         glossary=glossary,
+        keywords=tuple(str(k) for k in topic.get("keywords", ())),
     )

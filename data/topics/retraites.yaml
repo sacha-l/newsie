@@ -16,6 +16,9 @@ topic:
   slug: retraites
   title: Retraites
   question: "Faut-il revenir en arrière, garder ou relever l'âge de départ à la retraite ?"
+  # Live routing: an ingested article joins this topic when its title has one of these,
+  # or its text has two. Matching ignores case and accents.
+  keywords: [retraite, retraites, "âge de départ", "âge légal", "Conseil d'orientation des retraites", pension, pensions]
 
 positions:
   - id: baisser

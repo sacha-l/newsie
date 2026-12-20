@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 
 from newsie.adapters.base import FetchContext
+from newsie.adapters.fixture_fr import FIXTURE_ARTICLES_FR
 from newsie.domain import ArticleCandidate, Source
 
 FIXTURE_ARTICLES: dict[str, list[dict[str, str]]] = {
@@ -55,7 +56,9 @@ FIXTURE_ARTICLES: dict[str, list[dict[str, str]]] = {
 
 class FixtureAdapter:
     def fetch(self, source: Source, ctx: FetchContext) -> list[ArticleCandidate]:
-        rows = FIXTURE_ARTICLES.get(source.id, [])[: ctx.max_articles]
+        rows = (FIXTURE_ARTICLES.get(source.id) or FIXTURE_ARTICLES_FR.get(source.id, []))[
+            : ctx.max_articles
+        ]
         now = datetime.now(UTC)
         out: list[ArticleCandidate] = []
         for i, row in enumerate(rows):

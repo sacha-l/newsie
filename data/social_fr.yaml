@@ -1,0 +1,45 @@
+# Social feeds for the French edition. Attention, never evidence.
+#
+# Posts are collected from public endpoints that need no account, except X, which
+# needs an API bearer token (X_BEARER_TOKEN) and is skipped without one.
+# Every post is stored with tier social_signal. Posts never count toward origins,
+# "reported by" or evidence labels, and are shown as raw text with a link.
+#
+# Calls are bounded: at most max_calls requests per run, max_posts posts kept.
+
+max_calls: 24
+max_posts: 300
+lookback_hours: 24
+
+# Words that tie a post to French politics. Used for Bluesky search and X search,
+# and to keep only political posts from general feeds.
+terms:
+  - présidentielle 2027
+  - retraites
+  - âge de départ
+  - Assemblée nationale
+  - budget 2027
+  - Matignon
+  - Élysée
+
+bluesky:
+  # api.bsky.app answers unauthenticated search; public.api.bsky.app is the fallback.
+  hosts: [https://api.bsky.app, https://public.api.bsky.app]
+  lang: fr
+  per_term: 25
+
+mastodon:
+  # French-speaking instances with public hashtag timelines.
+  instances: [piaille.fr, mamot.fr, mastodon.social, framapiaf.org]
+  tags: [retraites, presidentielle2027, politique, assembleenationale, budget2027]
+  per_tag: 20
+
+reddit:
+  # Public Atom feeds (no account). Reddit asks for a descriptive User-Agent.
+  subreddits: [france, francepolitique, actualite]
+  per_feed: 25
+
+x:
+  # Official API v2 recent search. Needs X_BEARER_TOKEN; skipped otherwise.
+  query: (présidentielle OR retraites OR "Assemblée nationale") lang:fr -is:retweet
+  per_query: 50

@@ -41,11 +41,16 @@ def build_live_pipeline(settings: Settings | None = None) -> tuple[DigestPipelin
     store = create_store(settings)
     seed_live_sources(store)
     router = AdapterRouter(allow_fixture_fallback=False)
+    from newsie.poc import pick_embedder
+
+    embedder, threshold = pick_embedder(settings)
+    settings = settings.model_copy(update={"cluster_similarity_threshold": threshold})
     llm = GrokProvider(settings.xai_api_key, settings.grok_model) if settings.xai_api_key else None
     pipeline = DigestPipeline(
         store,
         settings,
         adapter=router,
+        embedder=embedder,
         llm=llm,
         kill_switch=KillSwitch(engaged=settings.kill_switch),
     )
@@ -136,7 +141,7 @@ def cmd_validate_sources(args: argparse.Namespace) -> int:
     from newsie.adapters.http_adapter import fetch_article_page
     from newsie.adapters.rss import RssAdapter
 
-    sources = [source for source in load_live_sources() if source.enabled]
+    sources = [source for source in load_live_sources(edition=args.edition) if source.enabled]
     if args.source:
         sources = [source for source in sources if source.id == args.source]
     adapter = RssAdapter()
@@ -146,6 +151,7 @@ def cmd_validate_sources(args: argparse.Namespace) -> int:
         lookback_hours=72,
     )
     failures = 0
+    report: list[dict[str, Any]] = []
     for source in sources:
         print(f"== {source.id} ({source.spectrum.value}, {source.tier.value}) ==")
         try:
@@ -153,11 +159,14 @@ def cmd_validate_sources(args: argparse.Namespace) -> int:
         except Exception as exc:
             print(f"  feed error: {exc}")
             failures += 1
+            report.append({"id": source.id, "status": "error", "detail": str(exc)[:200]})
             continue
         if not items:
             print("  no recent entries")
             failures += 1
+            report.append({"id": source.id, "status": "empty", "detail": "no recent entries"})
             continue
+        report.append({"id": source.id, "status": "ok", "items": len(items)})
         for item in items:
             page = fetch_article_page(item.url, rate_limit_per_hour=source.rate_limit_per_hour)
             if page is None:
@@ -172,6 +181,11 @@ def cmd_validate_sources(args: argparse.Namespace) -> int:
                 f"  {len(text)} chars  lang={_guess_lang(text)}  "
                 f"method={method}  partial={partial}  {item.url}"
             )
+    ok = sum(1 for row in report if row["status"] == "ok")
+    print(f"\n{ok}/{len(report)} feeds answered with recent entries")
+    if args.json:
+        Path(args.json).write_text(json.dumps(report, indent=2), encoding="utf-8")
+        print(f"report -> {args.json}")
     return 1 if failures else 0
 
 
@@ -241,6 +255,31 @@ def cmd_trace(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_poc(args: argparse.Namespace) -> int:
+    """Run the combined POC: sources -> events -> coverage gate -> social -> tracing."""
+    from newsie.poc import run_poc, summary, write_site
+
+    res = run_poc(get_settings(), edition=args.edition, live=args.live, social=not args.no_social)
+    index = write_site(res, Path(args.out))
+    s = summary(res)
+    print(f"=== Newsie POC ({s['mode']}, edition {s['edition']}) ===")
+    print(
+        f"sources: {s['sources']['answered']}/{s['sources']['configured']} answered  "
+        f"articles: {s['articles']}  origins: {s['independent_origins']}"
+    )
+    print(f"events: {s['events']}  passing gate: {s['events_passing_gate']}")
+    for slug, t in s["topics"].items():
+        print(
+            f"topic {slug}: {t['roots']} facts, {t['claims']} claims, {t['forks']} forks, "
+            f"{t['live_documents']} live docs, {t['proposed_roots']} facts to approve"
+        )
+    print(f"social: {s['social']['posts']} posts {s['social']['by_platform']}")
+    for platform, notes in s["social"]["notes"].items():
+        print(f"  {platform}: {'; '.join(notes[:4])}")
+    print(f"-> {index}")
+    return 0 if not s["pipeline"]["errors"] else 1
+
+
 def cmd_web(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -272,7 +311,18 @@ def main(argv: list[str] | None = None) -> None:
         help="Fetch each feed, extract three articles, report length and truncation",
     )
     p_check.add_argument("--source", default=None, help="Check one source id")
+    p_check.add_argument("--edition", default=None, help="Source registry: de (default) or fr")
+    p_check.add_argument("--json", default=None, help="Write a JSON health report here")
     p_check.set_defaults(func=cmd_validate_sources)
+
+    p_poc = sub.add_parser(
+        "poc", help="Combined POC: feeds, events, coverage gate, social, traced topic pages"
+    )
+    p_poc.add_argument("--edition", default="fr", help="fr (default) or de")
+    p_poc.add_argument("--live", action="store_true", help="Fetch real feeds and social posts")
+    p_poc.add_argument("--no-social", action="store_true", help="Skip social feeds")
+    p_poc.add_argument("--out", default="build/poc", help="Output folder")
+    p_poc.set_defaults(func=cmd_poc)
 
     p_report = sub.add_parser(
         "report",

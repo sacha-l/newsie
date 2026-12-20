@@ -8,6 +8,8 @@ The first version is built around the 2027 French presidential election (first r
 
 It doesn't tell you who is right or who to vote for. It shows which values lead each position to its conclusion, and lets you check every step.
 
+> **POC branch (`poc/combined`):** the three branches (`engine/retraites-v1`, `cursor-rework`, `research/tracing-engine`) are joined into one run: 60 French sources and social feeds → events → coverage gate → live-fed tracing → topic pages. `uv run newsie poc` (offline) or `uv run newsie poc --live`. See [`docs/poc.md`](docs/poc.md).
+
 > **Status:** planning and foundations. The scraping and claim pipeline works; the topic pages and the fact/claim/fork engine are being built. The plan is in [`docs/presidentielle-2027.md`](docs/presidentielle-2027.md).
 
 ---
@@ -82,13 +84,16 @@ The full research notes, the reasoning-scheme catalogue and the validation tests
 | Branch | What it holds |
 |---|---|
 | [`newsie-scraping-v1`](https://github.com/sacha-l/newsie/tree/newsie-scraping-v1) | The first version: a private Berlin and Germany political digest (RSS ingest, clusters, perspectives, divergence, Telegram review). The scraping foundation this version reuses. |
-| [`research/tracing-engine`](https://github.com/sacha-l/newsie/tree/research/tracing-engine) | The research design: roots, leaves, links and forks; reasoning schemes; validation tests; the rent-reform demo. Updated as new research comes in. |
-| [`cursor-rework`](https://github.com/sacha-l/newsie/tree/cursor-rework) (PR #3) | The events rework. Its engine core is included here; social feeds and the event board are not. |
+| [`research/tracing-engine`](https://github.com/sacha-l/newsie/tree/research/tracing-engine) | The research design: roots, leaves, links and forks; reasoning schemes; validation tests; the rent-reform demo. Updated as new research comes in. On `poc/combined` it is [`docs/research-design.md`](docs/research-design.md). |
+| [`cursor-rework`](https://github.com/sacha-l/newsie/tree/cursor-rework) (PR #3) | The events rework. Its engine core is included here. On `poc/combined`, its social feeds and event board are included too. |
 
 ## Running it
 
 ```bash
 uv sync --group dev
+uv run newsie poc                               # combined POC, offline -> build/poc/index.html
+uv run newsie poc --live                        # same, with real feeds and social posts
+uv run newsie validate-sources --edition fr     # check every French feed
 uv run newsie trace                             # tracing engine on the pensions corpus -> build/retraites.html
 uv run newsie demo                              # offline: fixtures, hash embeddings, stub LLM
 uv run newsie web --host 127.0.0.1 --port 8000  # web UI

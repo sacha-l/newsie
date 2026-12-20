@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newsie : édition {edition}</title>
+<style>
+:root{{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f2,#2a201b);
+--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5c524d,#b9aca5);--teal:light-dark(#0d7680,#4fb3bc);
+--claret:light-dark(#990f3d,#e0567f);--line:light-dark(#cbbdb6,#5a4b44)}}
+*{{box-sizing:border-box;min-width:0}}
+body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}}
+main{{max-width:1100px;margin:0 auto;padding:28px 16px 48px}}
+h1{{font-size:clamp(28px,5vw,42px);line-height:1.05;margin:0 0 8px}}
+h2{{font-size:20px;margin:36px 0 12px}} h3{{margin:0 0 6px;font-size:17px}}
+a{{color:var(--teal)}} .mute{{color:var(--mute)}}
+.stats{{display:flex;flex-wrap:wrap;gap:8px 24px;margin:16px 0}} .stats b{{font-size:26px;display:block;line-height:1.1}}
+.chip{{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line)}}
+.ev{{background:var(--card);border-radius:12px;padding:14px 16px;margin:0 0 12px;border-left:6px solid var(--line)}}
+.ev.pass{{border-left-color:var(--claret)}}
+.m{{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}}
+.gate{{margin:8px 0 4px;font-size:14px}} .go{{font-weight:600}}
+.heads{{margin:8px 0 0;padding-left:18px;font-size:14px}} .heads small,.post small{{display:block;color:var(--mute);font-size:12px}}
+.topic{{display:block;background:var(--card);border-radius:12px;padding:14px 16px;margin:0 0 10px;text-decoration:none;color:var(--ink);border:1px solid var(--line)}}
+.topic span{{display:block;color:var(--mute);font-size:14px;margin-top:4px}}
+.post{{margin:6px 0;list-style:none}} .plat{{font-size:11px;text-transform:uppercase;color:var(--teal)}}
+ul.posts,details ul{{padding-left:0}}
+table{{border-collapse:collapse;width:100%;font-size:14px}} td,th{{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}}
+.wrap{{overflow-x:auto}} tr.error .st,tr.empty .st{{color:var(--claret);font-weight:600}} tr.ok .st{{color:var(--teal)}}
+.foot{{margin-top:28px;font-size:14px;color:var(--mute);max-width:75ch}}
+</style></head><body><main>
+<h1>Newsie : où les avis divergent</h1>
+<p class="mute">Édition {edition} · {when} · {mode}</p>
+{stats}
+<p>Sources qui ont répondu, par position : {spectrum}</p>
+
+<h2>Sujets tracés</h2>
+{topics}
+
+<h2>Événements du jour</h2>
+<p class="mute">Un événement passe au traçage quand au moins {gate_o} origines indépendantes, sur au moins {gate_p} positions du spectre, le couvrent. Les reprises d'une même dépêche et les titres d'un même groupe comptent une fois.</p>
+{events}
+
+<h2>Sur les réseaux</h2>
+<p class="mute">Ce qui circule. Les posts ne comptent jamais comme source ni comme preuve.</p>
+<ul>{platforms}</ul>
+<h3>Circule sans être relié à un événement couvert</h3>
+<ul class="posts">{unlinked}</ul>
+
+<h2>État des sources</h2>
+<div class="wrap"><table><thead><tr><th>Source</th><th>Type</th><th>Position</th><th>Articles</th><th>Texte intégral</th><th>Partiel</th><th>État</th></tr></thead>
+<tbody>{rows}</tbody></table></div>
+<p class="foot">Les positions des sources sont un jugement éditorial écrit et discutable, montré pour le contexte et jamais utilisé pour classer. Aucune publication sans validation humaine.</p>
+</main></body></html>

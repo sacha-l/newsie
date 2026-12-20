@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 
 from newsie.domain import Article, DigestDraft, Source, Story
 
-_TOKEN = re.compile(r"[A-Za-zÄÖÜäöüß]{4,}")
+_TOKEN = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿŒœ]{4,}")
 _STOP = frozenset(
     {
         "aber",
@@ -54,6 +54,46 @@ _STOP = frozenset(
         "from",
         "have",
         "been",
+        # French function words, so French joins need a shared occurrence too.
+        "alors",
+        "après",
+        "aussi",
+        "avant",
+        "avec",
+        "cette",
+        "comme",
+        "dans",
+        "depuis",
+        "elle",
+        "elles",
+        "entre",
+        "être",
+        "leur",
+        "leurs",
+        "mais",
+        "même",
+        "nous",
+        "pour",
+        "sans",
+        "selon",
+        "sera",
+        "sont",
+        "sous",
+        "très",
+        "tout",
+        "tous",
+        "vers",
+        "vous",
+        "france",
+        "français",
+        "française",
+        "lundi",
+        "mardi",
+        "mercredi",
+        "jeudi",
+        "vendredi",
+        "samedi",
+        "dimanche",
     }
 )
 _ACTORS = (
@@ -69,6 +109,21 @@ _ACTORS = (
     "linke",
     "senat",
     "spd",
+    # France
+    "assemblée",
+    "élysée",
+    "gouvernement",
+    "horizons",
+    "insoumis",
+    "lfi",
+    "matignon",
+    "modem",
+    "écologistes",
+    "rassemblement national",
+    "reconquête",
+    "renaissance",
+    "républicains",
+    "sénat",
 )
 _PLACES = (
     "berlin",
@@ -80,6 +135,14 @@ _PLACES = (
     "koeln",
     "münchen",
     "muenchen",
+    "paris",
+    "marseille",
+    "lyon",
+    "toulouse",
+    "lille",
+    "bordeaux",
+    "nantes",
+    "strasbourg",
 )
 
 

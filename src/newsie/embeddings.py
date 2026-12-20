@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import math
+import re
 import struct
+import unicodedata
 from datetime import UTC, datetime
 from typing import Protocol
 
@@ -43,6 +45,59 @@ class HashEmbeddingProvider:
             counter += 1
         # L2 normalize
         norm = math.sqrt(sum(v * v for v in values)) or 1.0
+        return [v / norm for v in values]
+
+
+_LEX_WORD = re.compile(r"[a-zà-öø-ÿœæß]{4,}", re.IGNORECASE)
+_LEX_STOP = frozenset(
+    """
+    alors après aussi avant avec cette comme dans depuis elle entre être leur mais même
+    nous pour sans selon sera sont sous tout tous très vers vous dont ainsi encore
+    aber auch beim dass denn diese eine einem einen einer haben heute ihre kann mehr
+    nach nicht noch oder sein sich sind wird with from that this have been their about
+    """.split()
+)
+
+
+def _lex_fold(word: str) -> str:
+    nfkd = unicodedata.normalize("NFKD", word.lower())
+    folded = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
+    for suffix in ("ions", "ion", "es", "s", "e"):
+        if len(folded) > len(suffix) + 4 and folded.endswith(suffix):
+            return folded[: -len(suffix)]
+    return folded
+
+
+class LexicalEmbeddingProvider:
+    """Offline embeddings from shared words (feature hashing). No API, no randomness.
+
+    Two texts that share content words get a high cosine, so stories can form in
+    offline and keyless runs. The join rule in events.py still has to agree.
+    """
+
+    def __init__(self, dim: int = 1536) -> None:
+        self.dim = dim
+        self.token_usage = 0
+        self.last_call_tokens = 0
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        self.last_call_tokens = 0
+        self.token_usage = 0
+        return [self._one(t) for t in texts]
+
+    def _one(self, text: str) -> list[float]:
+        values = [0.0] * self.dim
+        for raw in _LEX_WORD.findall(text):
+            if raw.lower() in _LEX_STOP:
+                continue
+            word = _lex_fold(raw)
+            digest = hashlib.sha256(word.encode("utf-8")).digest()
+            index = int.from_bytes(digest[:4], "big") % self.dim
+            values[index] += 1.0
+        norm = math.sqrt(sum(v * v for v in values))
+        if norm == 0:
+            values[0] = 1.0
+            return values
         return [v / norm for v in values]
 
 

@@ -1,0 +1,19 @@
+# Social feeds for the German edition. Attention, never evidence. See social_fr.yaml.
+max_calls: 16
+max_posts: 200
+lookback_hours: 24
+terms: [Bundestag, Bundesregierung, Mietrecht, Berlin Senat, Haushalt]
+bluesky:
+  hosts: [https://api.bsky.app, https://public.api.bsky.app]
+  lang: de
+  per_term: 25
+mastodon:
+  instances: [mastodon.de, social.tchncs.de, mastodon.social]
+  tags: [bundestag, berlin, politik]
+  per_tag: 20
+reddit:
+  subreddits: [de, germany, berlin]
+  per_feed: 25
+x:
+  query: (Bundestag OR Bundesregierung) lang:de -is:retweet
+  per_query: 50

@@ -11,6 +11,21 @@ from newsie.domain import AdapterKind, Source, SourceTier, Spectrum
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SEED = ROOT / "data" / "seed_sources.yaml"
+EDITION_SEEDS = {
+    "de": DEFAULT_SEED,
+    "fr": ROOT / "data" / "sources_fr.yaml",
+}
+
+
+def seed_path(edition: str | None) -> Path:
+    """The registry file for an edition. Unknown editions fail loudly."""
+    if not edition:
+        return DEFAULT_SEED
+    try:
+        return EDITION_SEEDS[edition]
+    except KeyError as exc:
+        raise ValueError(f"unknown edition {edition!r}; known: {sorted(EDITION_SEEDS)}") from exc
+
 
 _SPECTRUM_ALIASES = {
     "center": Spectrum.CENTRE,
@@ -27,6 +42,24 @@ _SPECTRUM_ALIASES = {
 }
 
 FIXTURE_SOURCE_IDS = frozenset({"tagesschau", "rbb", "zeit"})
+# French offline fixtures (see adapters/fixture_fr.py). Seven independent origins.
+FIXTURE_SOURCE_IDS_FR = frozenset(
+    {
+        "franceinfo",
+        "lemonde",
+        "lefigaro",
+        "liberation",
+        "lhumanite",
+        "valeursactuelles",
+        "lepoint",
+        "lobs",
+        "montaigne",
+        "laboetie",
+        "lfi",
+        "rn",
+        "viepublique",
+    }
+)
 
 
 def _spectrum(row: dict[str, Any]) -> Spectrum:
@@ -71,14 +104,18 @@ def load_seed_sources(
     path: Path | None = None,
     *,
     demo_mode: bool = False,
+    edition: str | None = None,
 ) -> list[Source]:
+    if path is None and edition:
+        path = seed_path(edition)
+    fixtures = FIXTURE_SOURCE_IDS_FR if edition == "fr" else FIXTURE_SOURCE_IDS
     out: list[Source] = []
     for row in _rows(path):
-        if demo_mode and row["id"] not in FIXTURE_SOURCE_IDS:
+        if demo_mode and row["id"] not in fixtures:
             continue
         out.append(_to_source(row, force_fixture=demo_mode))
     return out
 
 
-def load_live_sources(path: Path | None = None) -> list[Source]:
-    return load_seed_sources(path, demo_mode=False)
+def load_live_sources(path: Path | None = None, *, edition: str | None = None) -> list[Source]:
+    return load_seed_sources(path, demo_mode=False, edition=edition)
