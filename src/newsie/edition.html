@@ -1,52 +1,281 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8">
+<html lang="fr">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Newsie : édition {edition}</title>
+<title>__TITLE__</title>
+<meta name="description" content="Newsie : l'actualité politique française lue sous plusieurs angles. Pour chaque événement, qui l'a couvert de la gauche à la droite, où les lectures divergent, et ce qui circule sur les réseaux.">
 <style>
-:root{{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f2,#2a201b);
---ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5c524d,#b9aca5);--teal:light-dark(#0d7680,#4fb3bc);
---claret:light-dark(#990f3d,#e0567f);--line:light-dark(#cbbdb6,#5a4b44)}}
-*{{box-sizing:border-box;min-width:0}}
-body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}}
-main{{max-width:1100px;margin:0 auto;padding:28px 16px 48px}}
-h1{{font-size:clamp(28px,5vw,42px);line-height:1.05;margin:0 0 8px}}
-h2{{font-size:20px;margin:36px 0 12px}} h3{{margin:0 0 6px;font-size:17px}}
-a{{color:var(--teal)}} .mute{{color:var(--mute)}}
-.stats{{display:flex;flex-wrap:wrap;gap:8px 24px;margin:16px 0}} .stats b{{font-size:26px;display:block;line-height:1.1}}
-.chip{{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line)}}
-.ev{{background:var(--card);border-radius:12px;padding:14px 16px;margin:0 0 12px;border-left:6px solid var(--line)}}
-.ev.pass{{border-left-color:var(--claret)}}
-.m{{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}}
-.gate{{margin:8px 0 4px;font-size:14px}} .go{{font-weight:600}}
-.heads{{margin:8px 0 0;padding-left:18px;font-size:14px}} .heads small,.post small{{display:block;color:var(--mute);font-size:12px}}
-.topic{{display:block;background:var(--card);border-radius:12px;padding:14px 16px;margin:0 0 10px;text-decoration:none;color:var(--ink);border:1px solid var(--line)}}
-.topic span{{display:block;color:var(--mute);font-size:14px;margin-top:4px}}
-.post{{margin:6px 0;list-style:none}} .plat{{font-size:11px;text-transform:uppercase;color:var(--teal)}}
-ul.posts,details ul{{padding-left:0}}
-table{{border-collapse:collapse;width:100%;font-size:14px}} td,th{{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}}
-.wrap{{overflow-x:auto}} tr.error .st,tr.empty .st{{color:var(--claret);font-weight:600}} tr.ok .st{{color:var(--teal)}}
-.foot{{margin-top:28px;font-size:14px;color:var(--mute);max-width:75ch}}
-</style></head><body><main>
-<h1>Newsie : où les avis divergent</h1>
-<p class="mute">Édition {edition} · {when} · {mode}</p>
-{stats}
-<p>Sources qui ont répondu, par position : {spectrum}</p>
+/* Newsreader (Production Type, SIL Open Font License), served with the page. */
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:200 800;
+  src:url(fonts/newsreader-latin-opsz-normal.woff2) format("woff2-variations")}
+@font-face{font-family:"Newsreader";font-style:italic;font-display:swap;font-weight:200 800;
+  src:url(fonts/newsreader-latin-opsz-italic.woff2) format("woff2-variations")}
+/* Print-shop palette: paper, ink, and the two process inks used as signals.
+   Cyan marks facts and links. Magenta marks a fork (same fact, opposite readings).
+   The spectrum is shown in ink density only, never in party colours. */
+:root{
+  --paper:#f2f3f0; --paper-2:#e7e9e4; --ink:#16191d; --ink-2:#4a4f56; --rule:#b9bdb6;
+  --cyan:#00718f; --magenta:#b3125c;
+  --s1:#16191d; --s2:#3d4248; --s3:#6b7077; --s4:#9a9ea3; --s5:#c6c9cb;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#15171a; --paper-2:#1e2125; --ink:#e9eae6; --ink-2:#a7aba6; --rule:#3a3e43;
+  --cyan:#4fb6d1; --magenta:#ef5c9a;
+}}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:400 17px/1.5 var(--serif);font-optical-sizing:auto;
+  font-variant-numeric:oldstyle-nums proportional-nums}
+a{color:inherit;text-decoration-color:var(--rule);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--cyan)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:20px 24px 64px}
 
-<h2>Sujets tracés</h2>
-{topics}
+/* ---- masthead ---- */
+.mast{border-bottom:3px double var(--ink);padding-bottom:10px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px 24px}
+.mast h1{margin:0;font-weight:800;font-size:clamp(56px,11vw,132px);line-height:.82;letter-spacing:-.035em;font-variation-settings:"opsz" 72}
+.mast h1 a{text-decoration:none}
+.mast .motto{grid-column:1/-1;margin:8px 0 0;font-style:italic;font-size:19px;color:var(--ink-2);max-width:60ch}
+.dateline{display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:space-between;border-bottom:1px solid var(--ink);padding:7px 0;font-size:15px}
+.dateline b{font-weight:600}
+.example{background:var(--paper-2);border-left:4px solid var(--magenta);padding:8px 12px;margin:12px 0 0;font-size:15px}
 
-<h2>Événements du jour</h2>
-<p class="mute">Un événement passe au traçage quand au moins {gate_o} origines indépendantes, sur au moins {gate_p} positions du spectre, le couvrent. Les reprises d'une même dépêche et les titres d'un même groupe comptent une fois.</p>
-{events}
+/* ---- the fold switcher: the same edition, read along another axis ---- */
+.fold{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 4px;margin:14px 0 4px}
+.fold span{font-style:italic;color:var(--ink-2);margin-right:8px}
+.fold button{font:500 16px var(--serif);color:var(--ink);background:none;border:1px solid var(--rule);padding:5px 14px;cursor:pointer;border-radius:0}
+.fold button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.fold-note{margin:2px 0 18px;font-size:15px;color:var(--ink-2);max-width:80ch}
 
-<h2>Sur les réseaux</h2>
-<p class="mute">Ce qui circule. Les posts ne comptent jamais comme source ni comme preuve.</p>
-<ul>{platforms}</ul>
-<h3>Circule sans être relié à un événement couvert</h3>
-<ul class="posts">{unlinked}</ul>
+/* ---- spectrum strip: the signature element ---- */
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin:10px 0 4px;max-width:440px}
+.strip .c{height:30px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;
+  border:1px solid var(--rule);color:var(--ink-2);background:transparent;overflow:hidden;white-space:nowrap;padding:0 3px}
+.strip .c.on{color:var(--paper);border-color:transparent}
+.strip .c.on.p1{background:var(--s1)} .strip .c.on.p2{background:var(--s2)} .strip .c.on.p3{background:var(--s3)}
+.strip .c.on.p4{background:var(--s4);color:var(--ink)} .strip .c.on.p5{background:var(--s5);color:var(--ink)}
+@media (prefers-color-scheme:dark){.strip .c.on{color:#111}.strip .c.on.p1{background:#e9eae6}.strip .c.on.p2{background:#c6c9cb}.strip .c.on.p3{background:#9a9ea3}.strip .c.on.p4{background:#6b7077;color:#fff}.strip .c.on.p5{background:#4a4f56;color:#fff}}
+.strip-axis{display:flex;justify-content:space-between;max-width:440px;font-size:13px;color:var(--ink-2);font-style:italic}
 
-<h2>État des sources</h2>
-<div class="wrap"><table><thead><tr><th>Source</th><th>Type</th><th>Position</th><th>Articles</th><th>Texte intégral</th><th>Partiel</th><th>État</th></tr></thead>
-<tbody>{rows}</tbody></table></div>
-<p class="foot">Les positions des sources sont un jugement éditorial écrit et discutable, montré pour le contexte et jamais utilisé pour classer. Aucune publication sans validation humaine.</p>
-</main></body></html>
+/* ---- front page ---- */
+.front{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0 32px}
+.front > .main{border-right:1px solid var(--rule);padding-right:32px}
+@media(max-width:900px){.front{grid-template-columns:minmax(0,1fr)}.front > .main{border-right:0;padding-right:0}}
+.lead h2{font-weight:700;font-size:clamp(32px,4.6vw,54px);line-height:1.02;letter-spacing:-.02em;margin:6px 0 8px;font-variation-settings:"opsz" 60;text-wrap:balance}
+.kicker{font-style:italic;color:var(--ink-2);font-size:16px;margin:0}
+.kicker.go{color:var(--magenta)}
+.deck{font-size:20px;line-height:1.4;margin:6px 0 10px;max-width:62ch;color:var(--ink-2)}
+.story{padding:18px 0;border-top:1px solid var(--rule)}
+.story:first-child{border-top:0;padding-top:4px}
+.story h3{font-weight:650;font-size:26px;line-height:1.1;margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.seconds{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 28px}
+.seconds .story{border-top:1px solid var(--rule)}
+
+/* the fork box */
+.fork{margin:16px 0 12px;border-top:3px solid var(--magenta);border-bottom:1px solid var(--magenta);padding:12px 0}
+.fork .fact{font-size:21px;line-height:1.35;margin:0 0 4px;font-weight:500;max-width:62ch}
+.fork .fact::before{content:"";display:inline-block;width:10px;height:10px;background:var(--cyan);margin-right:10px;vertical-align:2px}
+.fork .src{font-size:14px;color:var(--ink-2);margin:0 0 12px}
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 22px}
+.read{border-left:3px solid var(--magenta);padding-left:12px}
+.read.guess{border-left-style:dashed}
+.read b{display:block;font-weight:650;font-size:15px}
+.read p{margin:3px 0;font-size:16px;line-height:1.4}
+.read small{font-size:13px;color:var(--ink-2)}
+.fork .more{display:inline-block;margin-top:12px;font-weight:600;color:var(--magenta)}
+
+/* headlines list */
+.heads{list-style:none;margin:10px 0 0;padding:0;columns:2 240px;column-gap:24px;column-rule:1px solid var(--rule)}
+.heads li{break-inside:avoid;padding:0 0 8px;font-size:16px;line-height:1.3}
+.heads .by{display:block;font-size:13px;color:var(--ink-2);font-style:italic}
+.below{font-size:14px;color:var(--ink-2);margin:6px 0 0}
+
+/* ---- the margin: social posts ---- */
+.side h2{font-size:22px;font-weight:700;margin:0 0 2px;border-bottom:1px solid var(--ink);padding-bottom:4px}
+.side .sub{font-size:14px;color:var(--ink-2);font-style:italic;margin:4px 0 12px}
+.side section{margin-bottom:30px}
+.topic{display:block;text-decoration:none;padding:10px 0;border-bottom:1px solid var(--rule)}
+.topic b{display:block;font-size:19px;line-height:1.2;font-weight:600}
+.topic span{font-size:14px;color:var(--ink-2)}
+.topic:hover b{text-decoration:underline;text-decoration-color:var(--cyan)}
+.note{font-size:15px;line-height:1.4;padding:8px 0 8px 12px;border-left:1px solid var(--ink-2);margin:0 0 8px;font-style:italic}
+.note small{display:block;font-style:normal;font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.story .note{margin-top:8px}
+details.margin{margin-top:10px}
+details.margin summary{cursor:pointer;font-size:15px;font-style:italic;color:var(--ink-2)}
+
+/* ---- spectrum fold: rows are events, columns are positions ---- */
+.grid5{display:grid;grid-template-columns:minmax(160px,1.1fr) repeat(5,minmax(0,1fr));border-top:1px solid var(--ink)}
+.grid5 > div{padding:10px 10px 12px;border-bottom:1px solid var(--rule);border-left:1px solid var(--rule)}
+.grid5 > div:nth-child(6n+1){border-left:0;padding-left:0}
+.grid5 .hd{font-weight:650;font-size:16px;border-bottom:1px solid var(--ink);position:sticky;top:0;background:var(--paper)}
+.grid5 .ev b{display:block;font-size:17px;line-height:1.2;font-weight:650}
+.grid5 .ev span{font-size:13px;color:var(--ink-2)}
+.grid5 .cell a{display:block;font-size:14.5px;line-height:1.3;margin-bottom:8px}
+.grid5 .cell i{display:block;font-size:12.5px;color:var(--ink-2)}
+.grid5 .empty{color:var(--ink-2);font-style:italic;font-size:14px}
+.scroll{overflow-x:auto}
+.scroll .grid5{min-width:900px}
+
+/* ---- sources fold ---- */
+.ours{columns:3 280px;column-gap:28px;column-rule:1px solid var(--rule)}
+.ours section{break-inside:avoid-column;margin-bottom:22px}
+.ours h3{font-size:19px;margin:0 0 6px;border-bottom:1px solid var(--ink);padding-bottom:3px}
+.src-row{break-inside:avoid;padding:6px 0;border-bottom:1px dotted var(--rule);font-size:15px;line-height:1.3}
+.src-row .s{float:right;font-size:13px;margin-left:8px}
+.src-row .s.ok{color:var(--cyan)} .src-row .s.bad{color:var(--magenta);font-weight:600}
+.src-row small{display:block;color:var(--ink-2);font-size:12.5px}
+
+/* ---- social fold ---- */
+.plats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 28px}
+.plats section h3{font-size:19px;margin:0 0 4px;border-bottom:1px solid var(--ink);padding-bottom:3px}
+.plats .meta{font-size:14px;color:var(--ink-2);margin:0 0 10px}
+
+.colophon{margin-top:44px;border-top:3px double var(--ink);padding-top:10px;font-size:14.5px;color:var(--ink-2);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 28px}
+.colophon p{margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="mast">
+  <h1><a href="./">Newsie</a></h1>
+  <p class="motto">L'actualité politique, lue de la gauche à la droite : qui couvre quoi, où les lectures divergent, et ce qui circule à côté.</p>
+</header>
+<div class="dateline" id="dateline"></div>
+<div id="example"></div>
+
+<nav class="fold" aria-label="Lire l'édition par">
+  <span>Lire par</span>
+  <button type="button" data-fold="une" aria-pressed="true">Événement</button>
+  <button type="button" data-fold="spectre" aria-pressed="false">Position</button>
+  <button type="button" data-fold="sources" aria-pressed="false">Source</button>
+  <button type="button" data-fold="reseaux" aria-pressed="false">Réseaux</button>
+</nav>
+<p class="fold-note" id="fold-note"></p>
+
+<main id="une"></main>
+<main id="spectre" hidden></main>
+<main id="sources" hidden></main>
+<main id="reseaux" hidden></main>
+
+<footer class="colophon" id="colophon"></footer>
+</div>
+<script>
+{
+const D=__DATA__;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const link=(url,text)=>url?`<a href="${esc(url)}" rel="noopener">${text}</a>`:text;
+const POS=D.positions, PIDX=Object.fromEntries(POS.map((p,i)=>[p.id,i]));
+const plural=(n,one,many)=>`${n} ${n>1?many:one}`;
+
+/* dateline and example notice */
+const st=D.stats;
+document.getElementById('dateline').innerHTML=
+  `<span><b>Édition ${esc(D.edition.toUpperCase())}</b>, ${esc(D.date)}</span>`+
+  `<span>${st.answered} sources sur ${st.configured} ont répondu, ${plural(st.origins,'origine indépendante','origines indépendantes')}</span>`+
+  `<span>${plural(st.events,'événement','événements')}, dont ${st.gated} tracé${st.gated>1?'s':''}</span>`;
+if(!D.live) document.getElementById('example').innerHTML=
+  `<p class="example">Édition d'exemple : les articles et les posts de cette page sont inventés pour tester le moteur. Les liens ne mènent nulle part. Les faits et les positions du sujet tracé viennent de sources réelles.</p>`;
+
+/* spectrum strip: five cells, filled with the initials of outlets from that position */
+const initials=name=>name.replace(/^(Le |La |L'|Les )/,'').split(/[\s-]+/).filter(Boolean).map(w=>w[0].toUpperCase()).join('').slice(0,3);
+const cellText=names=>{const shown=names.slice(0,3).map(initials); return shown.join(' / ')+(names.length>3?` +${names.length-3}`:'')};
+function strip(ev){
+  const by=POS.map(()=>[]);
+  ev.articles.forEach(a=>{const i=PIDX[a.spectrum]; if(i!==undefined && !by[i].includes(a.source)) by[i].push(a.source)});
+  const cells=POS.map((p,i)=>{const on=by[i].length;
+    return `<div class="c${on?' on p'+(i+1):''}" title="${esc(p.label)} : ${on?esc(by[i].join(', ')):'aucune source'}">${on?esc(cellText(by[i])):''}</div>`}).join('');
+  return `<div class="strip" role="img" aria-label="Couverture de la gauche à la droite : ${esc(POS.map((p,i)=>p.label+' '+(by[i].length?by[i].join(', '):'aucune')).join(' ; '))}">${cells}</div>`+
+         `<div class="strip-axis" aria-hidden="true"><span>gauche</span><span>droite</span></div>`;
+}
+const note=p=>`<p class="note">${esc(p.text)}<small>${esc(p.platform)}${p.handle?', @'+esc(p.handle):''}${p.url?' · '+link(p.url,'voir le post'):''}</small></p>`;
+const heads=ev=>`<ul class="heads">${ev.articles.map(a=>`<li>${link(a.url,esc(a.title))}<span class="by">${esc(a.source)}</span></li>`).join('')}</ul>`;
+function margin(ev,open){
+  if(!ev.social.length) return '';
+  return `<details class="margin"${open?' open':''}><summary>${plural(ev.social.length,'post','posts')} sur les réseaux à ce sujet, en marge (ne compte jamais comme source)</summary>${ev.social.slice(0,4).map(note).join('')}</details>`;
+}
+function kicker(ev){
+  if(ev.gate && ev.topic) return `<p class="kicker go">Couvert par ${ev.origins} origines indépendantes sur ${ev.positions.length} positions : les lectures sont tracées.</p>`;
+  if(ev.gate) return `<p class="kicker">Assez couvert pour être tracé ; aucun sujet n'est encore ouvert pour cette question.</p>`;
+  return `<p class="kicker">${plural(ev.origins,'origine indépendante','origines indépendantes')}, ${plural(ev.positions.length,'position','positions')} : titres seulement pour l'instant.</p>`;
+}
+function forkBox(f){
+  if(!f) return '';
+  const reads=f.readings.map(r=>`<div class="read${r.guess?' guess':''}"><b>${esc(r.position)}</b><p>${esc(r.claim)}</p><small>${esc(r.speaker)}${r.guess?', lien deviné par le moteur':''} · ${link(r.url,'source')}</small></div>`).join('');
+  return `<aside class="fork" aria-label="Bifurcation"><p class="fact">${esc(f.fact)}</p>`+
+    `<p class="src">Fait partagé : ${link(f.url,esc(f.source))}, rapporté par ${plural(f.reported_by,'source indépendante','sources indépendantes')}. Voici comment les positions le lisent :</p>`+
+    `<div class="reads">${reads}</div><a class="more" href="${esc(f.topic)}.html">Tous les faits et toutes les positions sur cette question</a></aside>`;
+}
+
+/* --- fold 1: the front page, by event --- */
+function une(){
+  const [lead,...rest]=D.events;
+  if(!lead) return `<p>Aucun événement dans cette édition. Les sources n'ont rien renvoyé ; l'état de chaque source est sous « Source ».</p>`;
+  const leadHtml=`<article class="story lead">${kicker(lead)}<h2>${esc(lead.title)}</h2>`+
+    `<p class="deck">${plural(lead.articles.length,'article','articles')}, ${plural(lead.origins,'origine indépendante','origines indépendantes')}${lead.topic?`. La question derrière : ${esc(lead.topic.question)}`:''}</p>`+
+    strip(lead)+forkBox(lead.fork)+heads(lead)+margin(lead,true)+`</article>`;
+  const seconds=rest.map(ev=>`<article class="story">${kicker(ev)}<h3>${esc(ev.title)}</h3>${strip(ev)}${forkBox(ev.fork)}${heads(ev)}${margin(ev,false)}</article>`).join('');
+  const topics=D.topics.map(t=>`<a class="topic" href="${esc(t.slug)}.html"><b>${esc(t.question)}</b><span>${plural(t.roots,'fait partagé','faits partagés')}, ${plural(t.claims,'affirmation','affirmations')}, ${plural(t.forks,'bifurcation','bifurcations')}. ${t.live} documents de cette édition${t.to_approve?`, ${plural(t.to_approve,'fait','faits')} à valider`:''}.</span></a>`).join('');
+  const circulating=D.unlinked.slice(0,6).map(note).join('')||`<p class="sub">Rien qui circule hors des événements couverts.</p>`;
+  return `<div class="front"><div class="main">${leadHtml}<div class="seconds">${seconds}</div></div>`+
+    `<div class="side"><section><h2>Les questions tracées</h2><p class="sub">Les faits que toutes les positions doivent prendre en compte, et où elles bifurquent.</p>${topics}</section>`+
+    `<section><h2>En marge</h2><p class="sub">Ce qui circule sur les réseaux sans qu'aucun événement couvert n'y corresponde. Attention, pas preuve.</p>${circulating}</section></div></div>`;
+}
+
+/* --- fold 2: by position. Read a row to see one event through five positions. --- */
+function spectre(){
+  const hd=`<div class="hd">Événement</div>`+POS.map(p=>`<div class="hd">${esc(p.label)}</div>`).join('');
+  const rows=D.events.map(ev=>{
+    const cells=POS.map(p=>{const as=ev.articles.filter(a=>a.spectrum===p.id);
+      return `<div class="cell">${as.length?as.map(a=>`${link(a.url,esc(a.title))}<i>${esc(a.source)}</i>`).join(''):'<span class="empty">Pas de titre</span>'}</div>`}).join('');
+    return `<div class="ev"><b>${esc(ev.title)}</b><span>${plural(ev.origins,'origine','origines')}${ev.gate?', tracé':''}</span></div>${cells}`}).join('');
+  return `<div class="scroll"><div class="grid5">${hd}${rows}</div></div>`;
+}
+
+/* --- fold 3: by source, the staff box --- */
+function sources(){
+  const groups={};
+  D.sources.forEach(s=>{(groups[s.tier]=groups[s.tier]||[]).push(s)});
+  return `<div class="ours">${Object.entries(groups).map(([tier,rows])=>`<section><h3>${esc(tier)}</h3>${rows.map(s=>{
+    const ok=s.status==='ok';
+    const state=ok?`${plural(s.items,'article','articles')}${s.partial?`, ${s.partial} partiel${s.partial>1?'s':''}`:''}`:(s.status==='empty'?'rien de récent':'pas de réponse');
+    return `<div class="src-row"><span class="s ${ok?'ok':'bad'}">${esc(state)}</span>${link(s.url,esc(s.name))}<small>${esc(s.spectrum)}. ${esc(s.basis)}${s.error?' Erreur : '+esc(s.error):''}</small></div>`}).join('')}</section>`).join('')}</div>`;
+}
+
+/* --- fold 4: social, by platform --- */
+function reseaux(){
+  const all=[...D.events.flatMap(e=>e.social.map(p=>({...p,ev:e.title}))),...D.unlinked.map(p=>({...p,ev:''}))];
+  return `<div class="plats">${D.platforms.map(pl=>{
+    const posts=all.filter(p=>p.platform===pl.platform);
+    const why=pl.notes.length?` ${esc(pl.notes.join(' ; '))}.`:'';
+    return `<section><h3>${esc(pl.platform.charAt(0).toUpperCase()+pl.platform.slice(1))}</h3><p class="meta">${plural(pl.posts,'post lu','posts lus')} en ${plural(pl.calls,'appel','appels')}.${why}</p>${posts.slice(0,12).map(p=>note(p).replace('</small>',p.ev?` · à propos de « ${esc(p.ev)} »</small>`:'</small>')).join('')||'<p class="sub">Aucun post.</p>'}</section>`}).join('')}</div>`;
+}
+
+const NOTES={
+  une:`Les événements du jour, du plus couvert au moins couvert. La bande sous chaque titre montre quelles positions l'ont couvert, de la gauche à la droite, avec les initiales des médias. Un événement est tracé quand au moins ${D.gate.origins} origines indépendantes, sur au moins ${D.gate.positions} positions, le couvrent.`,
+  spectre:`Chaque ligne est un événement, chaque colonne une position. Lisez une ligne pour voir le même événement par cinq bouts. Une case vide est une absence de titre, pas un jugement.`,
+  sources:`Toutes les sources de l'édition, par type, avec ce qu'elles ont renvoyé cette fois. La position de chaque source est un jugement éditorial écrit et discutable, jamais utilisé pour classer.`,
+  reseaux:`Ce qui circule sur Bluesky, Mastodon, Reddit et X (avec une clé). Les posts sont montrés tels quels, avec leur lien, et ne comptent jamais comme source ni comme preuve.`,
+};
+const render={une,spectre,sources,reseaux}, done={};
+function show(name){
+  document.querySelectorAll('.fold button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fold===name)));
+  Object.keys(render).forEach(k=>{const el=document.getElementById(k); el.hidden=k!==name; if(k===name && !done[k]){el.innerHTML=render[k](); done[k]=true}});
+  document.getElementById('fold-note').textContent=NOTES[name];
+  if(location.hash.slice(1)!==name) history.replaceState(null,'',name==='une'?location.pathname:'#'+name);
+}
+document.querySelector('.fold').addEventListener('click',e=>{const b=e.target.closest('button[data-fold]'); if(b) show(b.dataset.fold)});
+show(render[location.hash.slice(1)]?location.hash.slice(1):'une');
+
+document.getElementById('colophon').innerHTML=
+  `<p>Newsie ne classe pas les sources et ne dit pas qui a raison. Il compte les origines indépendantes : les reprises d'une même dépêche et les titres d'un même groupe comptent une fois.</p>`+
+  `<p>Les faits proposés à partir de sources officielles collectées en direct restent « à valider » tant qu'une personne ne les a pas approuvés. Les liens devinés par le moteur sont en pointillés.</p>`+
+  `<p>Code et méthode : <a href="https://github.com/sacha-l/newsie">github.com/sacha-l/newsie</a>.</p>`;
+}
+</script>
+</body>
+</html>

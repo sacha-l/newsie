@@ -310,6 +310,7 @@ def run_poc(
     social: bool = True,
     topics_dir: Path = TOPICS_DIR,
     now: datetime | None = None,
+    max_fetches: int = 400,
 ) -> PocResult:
     moment = now or datetime.now(UTC)
     embedder, threshold = pick_embedder(settings)
@@ -317,12 +318,13 @@ def run_poc(
         update={
             "demo_mode": not live,
             "max_sources_per_run": max(settings.max_sources_per_run, 80),
-            "max_fetches_per_run": max(settings.max_fetches_per_run, 400),
+            "max_fetches_per_run": max_fetches,
             "max_pipeline_steps": max(settings.max_pipeline_steps, 64),
             "cluster_similarity_threshold": threshold,
         }
     )
-    store = create_store(settings, force_memory=not live)
+    # The POC rebuilds its edition each run, so it keeps nothing between runs.
+    store = create_store(settings, force_memory=True)
     sources = load_seed_sources(demo_mode=not live, edition=edition)
     for src in sources:
         store.upsert_source(src)
@@ -418,11 +420,20 @@ def summary(res: PocResult) -> dict[str, Any]:
     }
 
 
+FONTS_DIR = Path(__file__).with_name("fonts")
+
+
 def write_site(res: PocResult, out: Path) -> Path:
     out.mkdir(parents=True, exist_ok=True)
+    fonts = out / "fonts"
+    fonts.mkdir(exist_ok=True)
+    for font in FONTS_DIR.iterdir():
+        (fonts / font.name).write_bytes(font.read_bytes())
     for topic in res.topics:
-        foot = LIVE_FOOT if topic.live_documents else None
-        page = render_topic(topic.trace, foot=foot) if foot else render_topic(topic.trace)
+        if topic.live_documents:
+            page = render_topic(topic.trace, foot=LIVE_FOOT, back="./")
+        else:
+            page = render_topic(topic.trace, back="./")
         (out / f"{topic.slug}.html").write_text(page, encoding="utf-8")
         (out / f"{topic.slug}.json").write_text(
             json.dumps(to_data(topic.trace), ensure_ascii=False, indent=2), encoding="utf-8"
@@ -436,143 +447,169 @@ def write_site(res: PocResult, out: Path) -> Path:
 
 
 _POS_FR = {
-    "left": "gauche",
-    "centre-left": "centre gauche",
-    "centre": "centre",
-    "centre-right": "centre droit",
-    "right": "droite",
-    "regional": "régional",
-    "official": "officiel",
-    "party": "parti",
+    "left": "Gauche",
+    "centre-left": "Centre gauche",
+    "centre": "Centre",
+    "centre-right": "Centre droit",
+    "right": "Droite",
+    "regional": "Régional",
+    "official": "Officiel",
+    "party": "Parti",
 }
-_TIER_FR = {"reporting": "rédaction", "official": "officiel", "opinion": "opinion"}
+_TIER_FR = {"reporting": "Rédactions", "official": "Sources officielles", "opinion": "Opinion"}
+_MONTHS = (
+    "janvier février mars avril mai juin juillet août septembre octobre novembre décembre"
+).split()
+_DAYS = "lundi mardi mercredi jeudi vendredi samedi dimanche".split()
 
 
-def _url(value: str) -> str:
-    return escape(value) if value.startswith(("https://", "http://")) else ""
+def _safe_url(value: str) -> str:
+    return value if value.startswith(("https://", "http://")) else ""
 
 
-def _post_html(post: Any, res: PocResult) -> str:
+def _post(post: Any, res: PocResult) -> dict[str, str]:
     url = res.social.url_for(post) if res.social else ""
-    link = f' · <a href="{_url(url)}" rel="nofollow">voir</a>' if _url(url) else ""
-    return (
-        f'<li class="post"><span class="plat">{escape(post.platform)}</span> '
-        f"{escape(post.text)}<small>@{escape(post.author_handle or 'inconnu')}{link}</small></li>"
+    return {
+        "platform": post.platform,
+        "text": post.text,
+        "handle": post.author_handle or "",
+        "url": _safe_url(url),
+    }
+
+
+def _fork_for(topic: TopicResult | None) -> dict[str, Any] | None:
+    """The fork to print with a story: the shared fact most positions read differently."""
+    if topic is None:
+        return None
+    data = to_data(topic.trace)
+    forks = [r for r in data["roots"] if r["fork"]]
+    if not forks:
+        return None
+    root = max(
+        forks,
+        key=lambda r: (
+            len({data["claims"][x["claim"]]["position"] for x in r["links"]}),
+            r["reported_by"],
+        ),
     )
+    readings: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for kind in ("explicit", "guess"):
+        for link in root["links"]:
+            claim = data["claims"][link["claim"]]
+            if link["kind"] != kind or claim["position"] in seen:
+                continue
+            seen.add(claim["position"])
+            readings.append(
+                {
+                    "position": data["pos_label"][claim["position"]],
+                    "claim": claim["text"],
+                    "speaker": claim["speaker"],
+                    "url": _safe_url(claim["url"]),
+                    "guess": kind == "guess",
+                }
+            )
+    return {
+        "fact": root["text"],
+        "source": root["source"],
+        "url": _safe_url(root["url"]),
+        "reported_by": root["reported_by"],
+        "readings": readings[:3],
+        "topic": topic.slug,
+    }
+
+
+def edition_data(res: PocResult) -> dict[str, Any]:
+    s = summary(res)
+    local = res.ran_at.astimezone()
+    date_label = (
+        f"{_DAYS[local.weekday()].capitalize()} {local.day} {_MONTHS[local.month - 1]} "
+        f"{local.year}, {local:%H:%M}"
+    )
+    names = {h.source.id: h.source for h in res.sources}
+    topics = {t.slug: t for t in res.topics}
+    events = []
+    for ev in res.events:
+        topic = topics.get(ev.topic) if ev.passes_gate else None
+        events.append(
+            {
+                "id": str(ev.story.id),
+                "title": ev.story.title_hint,
+                "origins": ev.origins,
+                "positions": ev.positions,
+                "gate": ev.passes_gate,
+                "gate_note": ev.gate_note,
+                "topic": {"slug": topic.slug, "question": topic.question} if topic else None,
+                "fork": _fork_for(topic),
+                "articles": [
+                    {
+                        "title": a.title,
+                        "url": _safe_url(a.url),
+                        "source": names[a.source_id].name if a.source_id in names else a.source_id,
+                        "spectrum": names[a.source_id].spectrum.value
+                        if a.source_id in names
+                        else "",
+                        "tier": a.tier_at_ingest.value,
+                    }
+                    for a in ev.articles
+                ],
+                "social": [_post(p, res) for p in ev.social],
+            }
+        )
+    return {
+        "edition": res.edition,
+        "live": res.mode == "live",
+        "date": date_label,
+        "stats": {
+            "answered": s["sources"]["answered"],
+            "configured": s["sources"]["configured"],
+            "articles": s["articles"],
+            "origins": s["independent_origins"],
+            "events": s["events"],
+            "gated": s["events_passing_gate"],
+            "posts": s["social"]["posts"],
+        },
+        "gate": {"origins": GATE_ORIGINS, "positions": GATE_POSITIONS},
+        "positions": [{"id": p.value, "label": _POS_FR[p.value]} for p in SPECTRUM_POSITIONS],
+        "events": events,
+        "topics": [
+            {
+                "slug": t.slug,
+                "question": t.question,
+                **to_data(t.trace)["stats"],
+                "live": t.live_documents,
+                "to_approve": t.proposed_roots,
+                "posts": len(t.social),
+            }
+            for t in res.topics
+        ],
+        "sources": [
+            {
+                "name": h.source.name,
+                "url": _safe_url(h.source.homepage_url),
+                "tier": _TIER_FR.get(h.source.tier.value, h.source.tier.value),
+                "spectrum": _POS_FR.get(h.source.spectrum.value, h.source.spectrum.value),
+                "basis": h.source.spectrum_basis,
+                "items": h.items,
+                "full": h.full_text,
+                "partial": h.partial,
+                "status": h.status,
+                "error": h.error,
+            }
+            for h in res.sources
+        ],
+        "platforms": [
+            {"platform": r.platform, "posts": r.posts, "calls": r.calls, "notes": r.notes[:3]}
+            for r in (res.social.reports if res.social else [])
+        ],
+        "unlinked": [_post(p, res) for p in res.unlinked_social[:30]],
+    }
 
 
 def render_edition(res: PocResult) -> str:
-    s = summary(res)
-    when = res.ran_at.astimezone().strftime("%d/%m/%Y %H:%M")
-    mode = (
-        "exécution en direct"
-        if res.mode == "live"
-        else "exécution hors ligne (articles et posts d'exemple, inventés pour les tests)"
-    )
-    stat = (
-        f'<div class="stats"><span><b>{s["sources"]["answered"]}/{s["sources"]["configured"]}'
-        f"</b>sources ont répondu</span><span><b>{s['articles']}</b>articles</span>"
-        f"<span><b>{s['independent_origins']}</b>origines indépendantes</span>"
-        f"<span><b>{s['events']}</b>événements</span>"
-        f"<span><b>{s['events_passing_gate']}</b>au-dessus du seuil</span>"
-        f"<span><b>{s['social']['posts']}</b>posts sociaux</span></div>"
-    )
-    spect = Counter(h.source.spectrum.value for h in res.sources if h.status == "ok")
-    spect_html = " ".join(
-        f'<span class="chip">{escape(_POS_FR.get(k, k))} · {v}</span>'
-        for k, v in sorted(spect.items())
-    )
-    topic_by_slug = {t.slug: t for t in res.topics}
-
-    ev_html = []
-    for ev in res.events:
-        heads = "".join(
-            f'<li><a href="{_url(a.url)}">{escape(a.title)}</a>'
-            f"<small>{escape(res_source_name(res, a.source_id))}</small></li>"
-            for a in ev.articles[:12]
-        )
-        topic = topic_by_slug.get(ev.topic)
-        tlink = (
-            f'<a class="go" href="{escape(ev.topic)}.html">'
-            f"Voir le traçage : {escape(topic.title)} →</a>"
-            if topic and ev.passes_gate
-            else (
-                '<span class="mute">Au-dessus du seuil, mais aucun sujet configuré ne correspond '
-                "encore.</span>"
-                if ev.passes_gate
-                else ""
-            )
-        )
-        posts = "".join(_post_html(p, res) for p in ev.social[:5])
-        social = (
-            f"<details><summary>{len(ev.social)} post(s) sur les réseaux à ce sujet "
-            f"(attention, pas une preuve)</summary><ul>{posts}</ul></details>"
-            if ev.social
-            else ""
-        )
-        chips = " ".join(f'<span class="chip">{escape(_POS_FR[p])}</span>' for p in ev.positions)
-        ev_html.append(
-            f'<article class="ev{" pass" if ev.passes_gate else ""}">'
-            f"<h3>{escape(ev.story.title_hint)}</h3>"
-            f'<div class="m"><span>{len(ev.articles)} articles</span>'
-            f"<span>{ev.origins} origines indépendantes</span>{chips}</div>"
-            f'<p class="gate">{escape(ev.gate_note)}</p>{tlink}'
-            f"<ul class=heads>{heads}</ul>{social}</article>"
-        )
-
-    tp_html = []
-    for t in res.topics:
-        st = to_data(t.trace)["stats"]
-        tp_html.append(
-            f'<a class="topic" href="{escape(t.slug)}.html"><b>{escape(t.question)}</b>'
-            f"<span>{st['roots']} faits · {st['claims']} affirmations · {st['forks']} "
-            f"bifurcations · {t.live_documents} documents collectés en direct · "
-            f"{t.proposed_roots} faits à valider · {len(t.social)} posts liés</span></a>"
-        )
-
-    rows = []
-    for h in sorted(res.sources, key=lambda h: (h.source.tier.value, h.source.spectrum.value)):
-        badge = {"ok": "ok", "empty": "vide", "error": "erreur"}[h.status]
-        rows.append(
-            f'<tr class="{h.status}"><td><a href="{_url(h.source.homepage_url)}">'
-            f"{escape(h.source.name)}</a></td><td>{escape(_TIER_FR.get(h.source.tier.value, ''))}"
-            f"</td><td>{escape(_POS_FR.get(h.source.spectrum.value, ''))}</td>"
-            f"<td>{h.items}</td><td>{h.full_text}</td><td>{h.partial}</td>"
-            f'<td><span class="st">{badge}</span> {escape(h.error)}</td></tr>'
-        )
-
-    plat = []
-    if res.social:
-        for r in res.social.reports:
-            notes = "; ".join(r.notes[:3])
-            plat.append(
-                f"<li><b>{escape(r.platform)}</b> : {r.posts} posts, {r.calls} appels"
-                + (f' <span class="mute">({escape(notes)})</span>' if notes else "")
-                + "</li>"
-            )
-    unl = "".join(_post_html(p, res) for p in res.unlinked_social[:10])
-
-    return _EDITION.format(
-        when=escape(when),
-        mode=escape(mode),
-        edition=escape(res.edition.upper()),
-        stats=stat,
-        spectrum=spect_html,
-        topics="".join(tp_html) or '<p class="mute">Aucun sujet configuré.</p>',
-        events="".join(ev_html) or '<p class="mute">Aucun événement.</p>',
-        platforms="".join(plat) or "<li>Réseaux non lus pour cette exécution.</li>",
-        unlinked=unl or "<li class=mute>Rien.</li>",
-        rows="".join(rows),
-        gate_o=GATE_ORIGINS,
-        gate_p=GATE_POSITIONS,
-    )
-
-
-def res_source_name(res: PocResult, source_id: str) -> str:
-    for h in res.sources:
-        if h.source.id == source_id:
-            return h.source.name
-    return source_id
+    payload = json.dumps(edition_data(res), ensure_ascii=False).replace("</", "<\\/")
+    title = f"Newsie, édition {res.edition.upper()}"
+    return _EDITION.replace("__TITLE__", escape(title)).replace("__DATA__", payload)
 
 
 _EDITION = (Path(__file__).with_name("edition.html")).read_text(encoding="utf-8")

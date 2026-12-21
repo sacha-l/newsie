@@ -76,13 +76,21 @@ DEMO_FOOT = (
 )
 
 
-def render(t: TopicTrace, *, foot: str = DEMO_FOOT) -> str:
+def render(t: TopicTrace, *, foot: str = DEMO_FOOT, back: str = "") -> str:
+    """`back`: link to the edition page, shown as a masthead when set."""
     data = to_data(t)
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return (
         _TEMPLATE.replace("__TITLE__", escape(f"Newsie : {data['title']}"))
         .replace("__QUESTION__", escape(data["question"]))
         .replace("__FOOT__", escape(foot))
+        .replace(
+            "__BACK__",
+            f'<p class="back"><a href="{escape(back)}">Newsie</a>'
+            "<span>Une question, toutes ses positions</span></p>"
+            if back
+            else "",
+        )
         .replace("__DATA__", payload)
     )
 

@@ -35,6 +35,19 @@ uv run newsie validate-sources --edition fr --json source-health.json
 
 Or run the **source health** workflow from the GitHub Actions tab. It checks every feed and uploads the report together with a live POC build.
 
+## Published edition
+
+https://newsie-git-poc-combined-sachalanskys-projects.vercel.app
+
+Vercel builds this branch with `scripts/vercel_build.sh` (see `vercel.json`): a live run of at most 15 minutes, then the offline example edition if the live run fails or finds no article. The page states which one you are reading. Set `X_BEARER_TOKEN` in the Vercel project to add X, and `NEWSIE_EDITION=de` for the German edition. The FastAPI app in `api/` is left out of this branch's deploys (`.vercelignore`); `main` keeps its own setup.
+
+The edition page is one newspaper, readable along four axes:
+
+- **Événement**: the front page. The lead story carries its fork (a shared fact, with each position's reading of it), and every story has a strip showing which positions covered it, left to right, with outlet initials.
+- **Position**: rows are events, columns are the five spectrum positions. Read across a row to see one event through five positions.
+- **Source**: every source by type, its written placement, and what it returned this run.
+- **Réseaux**: posts by platform, each with its link and the event it was matched to.
+
 ## Sources (French edition)
 
 `data/sources_fr.yaml` holds 60 sources, 49 independent origins once publisher groups count once:

@@ -14,3 +14,5 @@ newsie_demo.db
 *.db
 .DS_Store
 .vercel
+public/
+.venv-build/

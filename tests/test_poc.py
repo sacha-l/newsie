@@ -215,9 +215,30 @@ def test_offline_poc_runs_feeds_to_traced_pages(tmp_path: Path) -> None:
 
     index = write_site(res, tmp_path)
     html = index.read_text(encoding="utf-8")
-    assert "retraites.html" in html and "pas une preuve" in html
+    assert '"slug": "retraites"' in html and "ne compte jamais comme source" in html
+    assert "__DATA__" not in html and "</script>" in html
+    assert (tmp_path / "fonts" / "newsreader-latin-opsz-normal.woff2").exists()
     assert (tmp_path / "retraites.html").exists()
     data = json.loads((tmp_path / "poc.json").read_text(encoding="utf-8"))
     assert data["events_passing_gate"] == 1
     page = (tmp_path / "retraites.html").read_text(encoding="utf-8")
-    assert "à valider" in page and "__FOOT__" not in page
+    assert "à valider" in page and "__FOOT__" not in page and "__BACK__" not in page
+    assert 'class="back"' in page
+
+
+def test_edition_data_prints_a_fork_with_readings_from_several_positions() -> None:
+    from newsie.poc import edition_data
+
+    data = edition_data(run_poc(_settings(), edition="fr", live=False, now=NOW))
+    lead = data["events"][0]
+    assert lead["gate"] and lead["topic"]["slug"] == "retraites"
+    fork = lead["fork"]
+    assert fork and len({r["position"] for r in fork["readings"]}) >= 2
+    assert [p["id"] for p in data["positions"]] == [
+        "left",
+        "centre-left",
+        "centre",
+        "centre-right",
+        "right",
+    ]
+    assert not data["live"]

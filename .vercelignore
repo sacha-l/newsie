@@ -1,0 +1,4 @@
+# The POC deploys as a static site built by scripts/vercel_build.sh.
+api/
+build/
+.venv/

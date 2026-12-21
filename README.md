@@ -8,6 +8,9 @@ The first version is built around the 2027 French presidential election (first r
 
 It doesn't tell you who is right or who to vote for. It shows which values lead each position to its conclusion, and lets you check every step.
 
+> **Read the POC edition: https://newsie-git-poc-combined-sachalanskys-projects.vercel.app**
+> A newspaper you can read by event, by position (left to right), by source or by social network. Vercel rebuilds it on every push to `poc/combined`, from live feeds when they answer. Otherwise it shows the example edition, and the page says so.
+
 > **POC branch (`poc/combined`):** the three branches (`engine/retraites-v1`, `cursor-rework`, `research/tracing-engine`) are joined into one run: 60 French sources and social feeds → events → coverage gate → live-fed tracing → topic pages. `uv run newsie poc` (offline) or `uv run newsie poc --live`. See [`docs/poc.md`](docs/poc.md).
 
 > **Status:** planning and foundations. The scraping and claim pipeline works; the topic pages and the fact/claim/fork engine are being built. The plan is in [`docs/presidentielle-2027.md`](docs/presidentielle-2027.md).

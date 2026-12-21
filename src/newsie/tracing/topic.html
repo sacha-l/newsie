@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__</title>
 <meta name="claude:search" content="Newsie topic page on French pensions: shared facts from official sources, weighted by how many independent sources report them, the positions argued from them, and the forks where positions read the same fact differently. Click a fact to see the claims that rest on it. Like an argument map or a fact-check graphic, in French.">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f2,#2a201b);--fact:light-dark(#fff,#3a2e28);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5c524d,#b9aca5);--teal:light-dark(#0d7680,#4fb3bc);--claret:light-dark(#990f3d,#e0567f);--line:light-dark(#cbbdb6,#5a4b44)}
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f0,#15171a);--card:light-dark(#e7e9e4,#1e2125);--fact:light-dark(#f2f3f0,#15171a);--ink:light-dark(#16191d,#e9eae6);--mute:light-dark(#4a4f56,#a7aba6);--teal:light-dark(#00718f,#4fb6d1);--claret:light-dark(#b3125c,#ef5c9a);--line:light-dark(#b9bdb6,#3a3e43)}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:200 800;src:url(fonts/newsreader-latin-opsz-normal.woff2) format("woff2-variations")}
+@font-face{font-family:"Newsreader";font-style:italic;font-display:swap;font-weight:200 800;src:url(fonts/newsreader-latin-opsz-italic.woff2) format("woff2-variations")}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Newsreader",Georgia,serif;font-optical-sizing:auto;overflow-x:clip}
 main{max-width:1100px;margin:0 auto;padding:28px 16px 48px}
-h1{font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px}
+.back{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--ink);padding-bottom:6px;margin-bottom:18px}.back a{font-weight:800;font-size:34px;letter-spacing:-.03em;text-decoration:none;color:var(--ink)}.back span{font-style:italic;color:var(--mute)}
+h1{font-weight:700;letter-spacing:-.02em;font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px}
 h2{font-size:20px;margin:32px 0 12px}
 a{color:var(--teal)}
 .lede{color:var(--mute);max-width:66ch;margin:0 0 8px}
@@ -23,7 +25,7 @@ a{color:var(--teal)}
 </head>
 <body>
 <main>
-<h1>__QUESTION__</h1>
+__BACK__<h1>__QUESTION__</h1>
 <p class="lede">Les faits que toutes les positions doivent prendre en compte, pondérés par le nombre de sources indépendantes qui les rapportent, et pour chacun, les positions qui s'appuient dessus. Une <b style="color:var(--claret)">bifurcation</b> : le même fait, lu dans des directions opposées. Cliquez sur un fait.</p>
 <div class="stats" id="stats"></div>
 
@@ -31,16 +33,16 @@ a{color:var(--teal)}
 .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
 .facts{display:grid;gap:10px}
-.fact{all:unset;box-sizing:border-box;display:block;cursor:pointer;background:var(--fact);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.fact{all:unset;box-sizing:border-box;display:block;cursor:pointer;background:var(--fact);border:1px solid var(--line);border-radius:0;padding:14px 16px}
 .fact:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .fact.on{box-shadow:0 0 0 3px var(--teal)}
-.fact.fork{border-left:6px solid var(--claret);border-radius:0 12px 12px 0}
+.fact.fork{border-left:6px solid var(--claret);border-radius:0}
 .fact .t{font-weight:500}
 .fact .m{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--mute)}
 .dots{color:var(--teal);letter-spacing:2px}
-.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:0;background:var(--card);border:1px solid var(--line)}
 .chip.fk{background:var(--claret);color:#fff;border-color:var(--claret)}
-#panel{position:sticky;top:12px;background:var(--card);border-radius:12px;padding:18px 20px;min-height:200px}
+#panel{position:sticky;top:12px;background:var(--card);border-radius:0;padding:18px 20px;min-height:200px}
 #panel h3{margin:0 0 4px;font-size:18px}
 .pos{margin-top:14px}
 .pos b{display:block;font-size:14px}
@@ -56,7 +58,7 @@ a{color:var(--teal)}
 
 <style>
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.col{background:var(--card);border-radius:12px;padding:14px 16px}
+.col{background:var(--card);border-radius:0;padding:14px 16px}
 .col h3{margin:0 0 8px;font-size:16px}
 .un{color:var(--claret);font-size:13px}
 .foot{margin-top:28px;font-size:14px;color:var(--mute);max-width:75ch}
