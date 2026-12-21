@@ -30,7 +30,14 @@ from newsie.tracing.model import (
     Sentence,
     TopicTrace,
 )
-from newsie.tracing.text import build_glossary, content_words, figures, fold, sentences
+from newsie.tracing.text import (
+    build_glossary,
+    content_words,
+    fold,
+    quantities,
+    sentences,
+    shared_figures,
+)
 
 GUESS_THRESHOLD = 2
 
@@ -70,6 +77,11 @@ def _position_for(doc: Document, text: str, corpus: Corpus) -> str | None:
 
 def trace(corpus: Corpus) -> TopicTrace:
     gloss = build_glossary(corpus.glossary)
+    lang = corpus.language
+
+    def words(text: str) -> list[str]:
+        return content_words(text, gloss, lang)
+
     by_id = {d.id: d for d in corpus.documents}
 
     # Roots: official sentences.
@@ -78,19 +90,34 @@ def trace(corpus: Corpus) -> TopicTrace:
         if doc.kind in FACT_KINDS:
             for s in _split(doc):
                 roots.append(Root(id=f"{doc.id}#{s.index}", sentence=s, source=doc))
+    # A news document marked as a fact source adds only facts the official sources lack;
+    # a sentence restating an official fact counts as reporting it instead.
+    official = [(quantities(r.sentence.text), words(r.sentence.text)) for r in roots]
+    for doc in corpus.documents:
+        if doc.kind in FACT_KINDS or not doc.facts:
+            continue
+        for s in _split(doc):
+            sf, sw = quantities(s.text), words(s.text)
+            if any(
+                (shared_figures(sf, of) and len(_overlap(sw, ow)) >= 2)
+                or len(_overlap(sw, ow)) >= 3
+                for of, ow in official
+            ):
+                continue
+            roots.append(Root(id=f"{doc.id}#{s.index}", sentence=s, source=doc))
 
     # Reported by: independent origins among official and news documents.
     report_sents = [
         (by_id[s.doc_id], s) for d in corpus.documents if d.kind in REPORT_KINDS for s in _split(d)
     ]
     for root in roots:
-        rf, rw = figures(root.sentence.text), content_words(root.sentence.text, gloss)
+        rf, rw = quantities(root.sentence.text), words(root.sentence.text)
         origins = {root.source.origin}
         for doc, s in report_sents:
             if doc.origin in origins:
                 continue
-            shared_f = rf & figures(s.text)
-            shared_w = _overlap(rw, content_words(s.text, gloss))
+            shared_f = shared_figures(rf, quantities(s.text))
+            shared_w = _overlap(rw, words(s.text))
             if (shared_f and shared_w) or len(shared_w) >= 3:
                 origins.add(doc.origin)
         root.reported_by = sorted(origins)
@@ -109,10 +136,10 @@ def trace(corpus: Corpus) -> TopicTrace:
     # Links.
     links: list[Link] = []
     for claim in claims:
-        cf, cw = figures(claim.sentence.text), content_words(claim.sentence.text, gloss)
+        cf, cw = quantities(claim.sentence.text), words(claim.sentence.text)
         for root in roots:
-            common_f = sorted(cf & figures(root.sentence.text))
-            common_w = _overlap(cw, content_words(root.sentence.text, gloss))
+            common_f = sorted(shared_figures(cf, quantities(root.sentence.text)))
+            common_w = _overlap(cw, words(root.sentence.text))
             named = _names_source(claim.sentence.text, root.source)
             # A topic-glossary term (e.g. "démographie") weighs as much as a figure.
             word_score = sum(2 if w.startswith("~") else 1 for w in common_w)

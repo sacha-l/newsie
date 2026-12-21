@@ -381,18 +381,28 @@ def fixture_fetch(edition: str) -> Fetch:
     """Offline fetch: answers from canned payloads, 404 for everything else."""
     import json
 
+    from newsie.adapters.fixture_de import SOCIAL_FIXTURES_DE
     from newsie.adapters.fixture_fr import SOCIAL_FIXTURES_FR
 
-    canned = SOCIAL_FIXTURES_FR if edition == "fr" else {}
+    canned: dict[str, object] = {"fr": SOCIAL_FIXTURES_FR, "de": SOCIAL_FIXTURES_DE}.get(
+        edition, {}
+    )
+    # Which query each canned answer stands for: platform, a word in the URL, payload key.
+    routes = (
+        ("searchposts", "retraites", "bluesky:retraites"),
+        ("searchposts", "mietrecht", "bluesky:mietrecht"),
+        ("/timelines/tag/", "/retraites", "mastodon:retraites"),
+        ("/timelines/tag/", "/bundestag", "mastodon:bundestag"),
+        ("reddit.com/r/", "/r/france/", "reddit:france"),
+        ("reddit.com/r/", "/r/de/", "reddit:de"),
+    )
 
     def fetch(url: str, headers: dict[str, str]) -> tuple[int, str]:
         folded = _fold(url)
-        if "searchposts" in folded.lower() and "retraites" in folded:
-            return 200, json.dumps(canned.get("bluesky:retraites", {}))
-        if "/timelines/tag/retraites" in folded and "mastodon:retraites" in canned:
-            return 200, json.dumps(canned.get("mastodon:retraites", []))
-        if "reddit.com/r/france/" in folded and "reddit:france" in canned:
-            return 200, str(canned["reddit:france"])
+        for kind, word, key in routes:
+            if kind in folded and word in folded and key in canned:
+                payload = canned[key]
+                return 200, payload if isinstance(payload, str) else json.dumps(payload)
         return 404, ""
 
     return fetch

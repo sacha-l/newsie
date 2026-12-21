@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Vercel build for the POC: a static edition in public/.
+# Vercel build for the POC: static editions in public/fr/ and public/de/.
 #
-# 1. Try a live run: real feeds and social posts, at most 15 minutes.
-# 2. If it fails or brings back no article, publish the offline edition instead.
-#    That edition says on the page that its articles and posts are invented examples.
+# 1. Live run of both editions (real feeds and social posts), at most 20 minutes.
+#    An edition whose live run finds no article is replaced by its example run.
+# 2. If the live run fails as a whole, publish both example editions.
+#    Example editions say on the page that their articles and posts are invented.
 set -uo pipefail
 
 python3 -m venv .venv-build
@@ -12,11 +13,10 @@ export PYTHONPATH=src
 PY=.venv-build/bin/python
 
 rm -rf public
-if timeout 900 "$PY" -m newsie.cli poc --live --edition "${NEWSIE_EDITION:-fr}" --out public \
-   && "$PY" -c "import json,sys; sys.exit(0 if json.load(open('public/poc.json'))['articles'] > 0 else 1)"; then
-  echo "Published the live edition."
+if timeout 1200 "$PY" -m newsie.cli poc --live --fallback --edition all --max-fetches 250 --out public; then
+  echo "Published the editions (live where the feeds answered)."
 else
-  echo "Live run failed or found no article; publishing the offline example edition."
+  echo "Live run failed; publishing the example editions."
   rm -rf public
-  "$PY" -m newsie.cli poc --edition "${NEWSIE_EDITION:-fr}" --out public
+  "$PY" -m newsie.cli poc --edition all --out public
 fi

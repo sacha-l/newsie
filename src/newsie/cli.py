@@ -256,28 +256,48 @@ def cmd_trace(args: argparse.Namespace) -> int:
 
 
 def cmd_poc(args: argparse.Namespace) -> int:
-    """Run the combined POC: sources -> events -> coverage gate -> social -> tracing."""
-    from newsie.poc import run_poc, summary, write_site
+    """Run the combined POC per edition: sources -> events -> gate -> social -> tracing.
 
-    res = run_poc(get_settings(), edition=args.edition, live=args.live, social=not args.no_social)
-    index = write_site(res, Path(args.out))
-    s = summary(res)
-    print(f"=== Newsie POC ({s['mode']}, edition {s['edition']}) ===")
-    print(
-        f"sources: {s['sources']['answered']}/{s['sources']['configured']} answered  "
-        f"articles: {s['articles']}  origins: {s['independent_origins']}"
-    )
-    print(f"events: {s['events']}  passing gate: {s['events_passing_gate']}")
-    for slug, t in s["topics"].items():
-        print(
-            f"topic {slug}: {t['roots']} facts, {t['claims']} claims, {t['forks']} forks, "
-            f"{t['live_documents']} live docs, {t['proposed_roots']} facts to approve"
+    Editions are written side by side as <out>/fr/ and <out>/de/, with links between them
+    and a front door at <out>/index.html.
+    """
+    from newsie.i18n import EDITIONS
+    from newsie.poc import edition_links, run_poc, summary, write_root, write_site
+
+    codes = list(EDITIONS) if args.edition == "all" else [args.edition]
+    out = Path(args.out)
+    failed = False
+    for code in codes:
+        res = run_poc(
+            get_settings(),
+            edition=code,
+            live=args.live,
+            social=not args.no_social,
+            max_fetches=args.max_fetches,
         )
-    print(f"social: {s['social']['posts']} posts {s['social']['by_platform']}")
-    for platform, notes in s["social"]["notes"].items():
-        print(f"  {platform}: {'; '.join(notes[:4])}")
-    print(f"-> {index}")
-    return 0 if not s["pipeline"]["errors"] else 1
+        if args.live and args.fallback and not summary(res)["articles"]:
+            print(f"edition {code}: the live run found no article; using the example edition")
+            res = run_poc(get_settings(), edition=code, live=False, social=not args.no_social)
+        index = write_site(res, out / code, edition_links(codes, code))
+        s = summary(res)
+        print(f"=== Newsie POC ({s['mode']}, edition {code}) ===")
+        print(
+            f"sources: {s['sources']['answered']}/{s['sources']['configured']} answered  "
+            f"articles: {s['articles']}  origins: {s['independent_origins']}"
+        )
+        print(f"events: {s['events']}  passing gate: {s['events_passing_gate']}")
+        for slug, t in s["topics"].items():
+            print(
+                f"topic {slug}: {t['roots']} facts, {t['claims']} claims, {t['forks']} forks, "
+                f"{t['live_documents']} live docs, {t['proposed_roots']} facts to approve"
+            )
+        print(f"social: {s['social']['posts']} posts {s['social']['by_platform']}")
+        for platform, notes in s["social"]["notes"].items():
+            print(f"  {platform}: {'; '.join(notes[:4])}")
+        print(f"-> {index}")
+        failed = failed or bool(s["pipeline"]["errors"])
+    print(f"-> {write_root(out, codes)}")
+    return 1 if failed else 0
 
 
 def cmd_web(args: argparse.Namespace) -> int:
@@ -318,9 +338,19 @@ def main(argv: list[str] | None = None) -> None:
     p_poc = sub.add_parser(
         "poc", help="Combined POC: feeds, events, coverage gate, social, traced topic pages"
     )
-    p_poc.add_argument("--edition", default="fr", help="fr (default) or de")
+    p_poc.add_argument(
+        "--edition", default="all", choices=["all", "fr", "de"], help="all (default), fr or de"
+    )
+    p_poc.add_argument(
+        "--max-fetches", type=int, default=400, help="Feed and article fetches per edition"
+    )
     p_poc.add_argument("--live", action="store_true", help="Fetch real feeds and social posts")
     p_poc.add_argument("--no-social", action="store_true", help="Skip social feeds")
+    p_poc.add_argument(
+        "--fallback",
+        action="store_true",
+        help="With --live: publish an edition's example run when its live run finds nothing",
+    )
     p_poc.add_argument("--out", default="build/poc", help="Output folder")
     p_poc.set_defaults(func=cmd_poc)
 
@@ -337,7 +367,7 @@ def main(argv: list[str] | None = None) -> None:
     p_capture.set_defaults(func=cmd_capture)
 
     p_trace = sub.add_parser("trace", help="Trace a topic corpus: facts, claims, forks")
-    p_trace.add_argument("corpus", nargs="?", default="data/topics/retraites.yaml")
+    p_trace.add_argument("corpus", nargs="?", default="data/topics/fr/retraites.yaml")
     p_trace.add_argument("--out", default="build/retraites.html")
     p_trace.set_defaults(func=cmd_trace)
 

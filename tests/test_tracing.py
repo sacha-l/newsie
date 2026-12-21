@@ -9,7 +9,7 @@ from newsie.tracing.model import Corpus, Document, Position
 from newsie.tracing.page import render
 from newsie.tracing.text import figures, sentences
 
-CORPUS = Path(__file__).resolve().parents[1] / "data" / "topics" / "retraites.yaml"
+CORPUS = Path(__file__).resolve().parents[1] / "data" / "topics" / "fr" / "retraites.yaml"
 
 
 def _mini(*docs: Document) -> Corpus:

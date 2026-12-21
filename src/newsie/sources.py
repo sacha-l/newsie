@@ -100,6 +100,25 @@ def _rows(path: Path | None) -> list[dict[str, Any]]:
     return list(data.get("sources") or [])
 
 
+# German POC fixtures (see adapters/fixture_de.py).
+FIXTURE_SOURCE_IDS_DE = frozenset(
+    {
+        "bundesregierung",
+        "tagesschau",
+        "zdfheute",
+        "sueddeutsche",
+        "spiegel",
+        "taz",
+        "faz",
+        "welt",
+        "jungefreiheit",
+        "rbb",
+        "mieterbund",
+        "hausundgrund",
+    }
+)
+
+
 def load_seed_sources(
     path: Path | None = None,
     *,
@@ -108,7 +127,9 @@ def load_seed_sources(
 ) -> list[Source]:
     if path is None and edition:
         path = seed_path(edition)
-    fixtures = FIXTURE_SOURCE_IDS_FR if edition == "fr" else FIXTURE_SOURCE_IDS
+    fixtures = {"fr": FIXTURE_SOURCE_IDS_FR, "de": FIXTURE_SOURCE_IDS_DE}.get(
+        edition or "", FIXTURE_SOURCE_IDS
+    )
     out: list[Source] = []
     for row in _rows(path):
         if demo_mode and row["id"] not in fixtures:

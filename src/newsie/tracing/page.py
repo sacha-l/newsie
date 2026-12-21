@@ -1,4 +1,4 @@
-"""Render a TopicTrace as one self-contained HTML page (French UI)."""
+"""Render a TopicTrace as one self-contained HTML page, in the corpus language."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from html import escape
 from pathlib import Path
 from typing import Any
 
+from newsie.i18n import SERVER, topic_ui
 from newsie.tracing.model import TopicTrace
 from newsie.tracing.text import figures
 
@@ -67,30 +68,36 @@ def to_data(t: TopicTrace) -> dict[str, Any]:
     }
 
 
-DEMO_FOOT = (
-    "Version 1 du moteur Newsie, sur un petit corpus de démonstration : résumés en français "
-    "de sources publiques, chacun relié à sa source. Les liens en pointillés sont devinés par "
-    "le moteur. La validation des faits est simulée dans cette version. Les positions sont un "
-    "premier regroupement, par ce qui est défendu et non par qui le défend. Aucun score, aucun "
-    "classement."
-)
+DEMO_FOOT = SERVER["fr"]["demo_foot"]
 
 
-def render(t: TopicTrace, *, foot: str = DEMO_FOOT, back: str = "") -> str:
-    """`back`: link to the edition page, shown as a masthead when set."""
+def render(t: TopicTrace, *, foot: str | None = None, back: str = "") -> str:
+    """`back`: link to the edition page, shown as a masthead when set.
+
+    The page speaks the corpus's language; `foot` defaults to that language's demo note.
+    """
     data = to_data(t)
+    lang = t.corpus.language
+    ui = topic_ui(lang)
+    if foot is None:
+        foot = SERVER.get(lang, SERVER["fr"])["demo_foot"]
+    strings = json.dumps(ui, ensure_ascii=False).replace("</", "<\\/")
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return (
         _TEMPLATE.replace("__TITLE__", escape(f"Newsie : {data['title']}"))
         .replace("__QUESTION__", escape(data["question"]))
+        .replace("__LANG__", escape(lang))
+        .replace("__LEDE__", ui["lede"])
+        .replace("__POSITIONS__", escape(ui["positions"]))
         .replace("__FOOT__", escape(foot))
         .replace(
             "__BACK__",
             f'<p class="back"><a href="{escape(back)}">Newsie</a>'
-            "<span>Une question, toutes ses positions</span></p>"
+            f"<span>{escape(ui['back'])}</span></p>"
             if back
             else "",
         )
+        .replace("__L__", strings)
         .replace("__DATA__", payload)
     )
 

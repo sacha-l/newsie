@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="__LANG__">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__</title>
-<meta name="description" content="Newsie : l'actualité politique française lue sous plusieurs angles. Pour chaque événement, qui l'a couvert de la gauche à la droite, où les lectures divergent, et ce qui circule sur les réseaux.">
+<meta name="description" content="__DESC__">
 <style>
 /* Newsreader (Production Type, SIL Open Font License), served with the page. */
 @font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:200 800;
@@ -137,23 +137,29 @@ details.margin summary{cursor:pointer;font-size:15px;font-style:italic;color:var
 .colophon p{margin:0}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* edition switch */
+.editions{display:flex;gap:4px;align-items:baseline;font-size:16px}
+.editions span{font-style:italic;color:var(--ink-2);margin-right:6px}
+.editions a,.editions b{padding:3px 10px;border:1px solid var(--rule);text-decoration:none}
+.editions b{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:500}
 </style>
 </head>
 <body>
 <div class="page">
 <header class="mast">
   <h1><a href="./">Newsie</a></h1>
-  <p class="motto">L'actualité politique, lue de la gauche à la droite : qui couvre quoi, où les lectures divergent, et ce qui circule à côté.</p>
+  <nav class="editions" id="editions" aria-label="__SWITCH__"></nav>
+  <p class="motto">__MOTTO__</p>
 </header>
 <div class="dateline" id="dateline"></div>
 <div id="example"></div>
 
-<nav class="fold" aria-label="Lire l'édition par">
-  <span>Lire par</span>
-  <button type="button" data-fold="une" aria-pressed="true">Événement</button>
-  <button type="button" data-fold="spectre" aria-pressed="false">Position</button>
-  <button type="button" data-fold="sources" aria-pressed="false">Source</button>
-  <button type="button" data-fold="reseaux" aria-pressed="false">Réseaux</button>
+<nav class="fold" aria-label="__FOLD__">
+  <span>__FOLD__</span>
+  <button type="button" data-fold="une" aria-pressed="true">__F_UNE__</button>
+  <button type="button" data-fold="spectre" aria-pressed="false">__F_SPECTRE__</button>
+  <button type="button" data-fold="sources" aria-pressed="false">__F_SOURCES__</button>
+  <button type="button" data-fold="reseaux" aria-pressed="false">__F_RESEAUX__</button>
 </nav>
 <p class="fold-note" id="fold-note"></p>
 
@@ -167,72 +173,78 @@ details.margin summary{cursor:pointer;font-size:15px;font-style:italic;color:var
 <script>
 {
 const D=__DATA__;
+const L=__L__;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(url,text)=>url?`<a href="${esc(url)}" rel="noopener">${text}</a>`:text;
+const fill=(t,v)=>t.replace(/\{(\w+)\}/g,(m,k)=>v[k]!==undefined?v[k]:m);
+const many=c=>L.zero_plural?c!==1:c>1;
+const n=(key,count)=>{const f=L[key]; return (Array.isArray(f)?(many(count)?f[1]:f[0]):f).replace('{n}',count)};
 const POS=D.positions, PIDX=Object.fromEntries(POS.map((p,i)=>[p.id,i]));
-const plural=(n,one,many)=>`${n} ${n>1?many:one}`;
+
+/* edition switch */
+document.getElementById('editions').innerHTML=`<span>${esc(L.switch)}</span>`+D.editions.map(e=>
+  e.current?`<b aria-current="page">${esc(e.label)}</b>`:`<a href="${esc(e.href)}" hreflang="${esc(e.lang)}" lang="${esc(e.lang)}">${esc(e.label)}</a>`).join('');
 
 /* dateline and example notice */
 const st=D.stats;
 document.getElementById('dateline').innerHTML=
-  `<span><b>Édition ${esc(D.edition.toUpperCase())}</b>, ${esc(D.date)}</span>`+
-  `<span>${st.answered} sources sur ${st.configured} ont répondu, ${plural(st.origins,'origine indépendante','origines indépendantes')}</span>`+
-  `<span>${plural(st.events,'événement','événements')}, dont ${st.gated} tracé${st.gated>1?'s':''}</span>`;
-if(!D.live) document.getElementById('example').innerHTML=
-  `<p class="example">Édition d'exemple : les articles et les posts de cette page sont inventés pour tester le moteur. Les liens ne mènent nulle part. Les faits et les positions du sujet tracé viennent de sources réelles.</p>`;
+  `<span><b>${esc(L.edition)} ${esc(D.region)}</b>, ${esc(D.date)}</span>`+
+  `<span>${esc(fill(L.answered,{a:st.answered,c:st.configured}))}, ${esc(n('origins',st.origins))}</span>`+
+  `<span>${esc(n('events',st.events))}, ${esc(n('traced',st.gated))}</span>`;
+if(!D.live) document.getElementById('example').innerHTML=`<p class="example">${esc(L.example)}</p>`;
 
 /* spectrum strip: five cells, filled with the initials of outlets from that position */
-const initials=name=>name.replace(/^(Le |La |L'|Les )/,'').split(/[\s-]+/).filter(Boolean).map(w=>w[0].toUpperCase()).join('').slice(0,3);
+const initials=name=>name.replace(/^(Le |La |L'|Les |Der |Die |Das )/,'').split(/[\s-]+/).filter(Boolean).map(w=>w[0].toUpperCase()).join('').slice(0,3);
 const cellText=names=>{const shown=names.slice(0,3).map(initials); return shown.join(' / ')+(names.length>3?` +${names.length-3}`:'')};
 function strip(ev){
   const by=POS.map(()=>[]);
   ev.articles.forEach(a=>{const i=PIDX[a.spectrum]; if(i!==undefined && !by[i].includes(a.source)) by[i].push(a.source)});
   const cells=POS.map((p,i)=>{const on=by[i].length;
-    return `<div class="c${on?' on p'+(i+1):''}" title="${esc(p.label)} : ${on?esc(by[i].join(', ')):'aucune source'}">${on?esc(cellText(by[i])):''}</div>`}).join('');
-  return `<div class="strip" role="img" aria-label="Couverture de la gauche à la droite : ${esc(POS.map((p,i)=>p.label+' '+(by[i].length?by[i].join(', '):'aucune')).join(' ; '))}">${cells}</div>`+
-         `<div class="strip-axis" aria-hidden="true"><span>gauche</span><span>droite</span></div>`;
+    return `<div class="c${on?' on p'+(i+1):''}" title="${esc(p.label)} : ${on?esc(by[i].join(', ')):esc(L.no_source)}">${on?esc(cellText(by[i])):''}</div>`}).join('');
+  return `<div class="strip" role="img" aria-label="${esc(L.strip_label)} : ${esc(POS.map((p,i)=>p.label+' '+(by[i].length?by[i].join(', '):L.none)).join(' ; '))}">${cells}</div>`+
+         `<div class="strip-axis" aria-hidden="true"><span>${esc(L.left)}</span><span>${esc(L.right)}</span></div>`;
 }
-const note=p=>`<p class="note">${esc(p.text)}<small>${esc(p.platform)}${p.handle?', @'+esc(p.handle):''}${p.url?' · '+link(p.url,'voir le post'):''}</small></p>`;
+const note=p=>`<p class="note">${esc(p.text)}<small>${esc(p.platform)}${p.handle?', @'+esc(p.handle):''}${p.url?' · '+link(p.url,esc(L.see_post)):''}</small></p>`;
 const heads=ev=>`<ul class="heads">${ev.articles.map(a=>`<li>${link(a.url,esc(a.title))}<span class="by">${esc(a.source)}</span></li>`).join('')}</ul>`;
 function margin(ev,open){
   if(!ev.social.length) return '';
-  return `<details class="margin"${open?' open':''}><summary>${plural(ev.social.length,'post','posts')} sur les réseaux à ce sujet, en marge (ne compte jamais comme source)</summary>${ev.social.slice(0,4).map(note).join('')}</details>`;
+  return `<details class="margin"${open?' open':''}><summary>${esc(n('margin',ev.social.length))}</summary>${ev.social.slice(0,4).map(note).join('')}</details>`;
 }
 function kicker(ev){
-  if(ev.gate && ev.topic) return `<p class="kicker go">Couvert par ${ev.origins} origines indépendantes sur ${ev.positions.length} positions : les lectures sont tracées.</p>`;
-  if(ev.gate) return `<p class="kicker">Assez couvert pour être tracé ; aucun sujet n'est encore ouvert pour cette question.</p>`;
-  return `<p class="kicker">${plural(ev.origins,'origine indépendante','origines indépendantes')}, ${plural(ev.positions.length,'position','positions')} : titres seulement pour l'instant.</p>`;
+  if(ev.gate && ev.topic) return `<p class="kicker go">${esc(fill(L.kick_traced,{o:ev.origins,p:ev.positions.length}))}</p>`;
+  if(ev.gate) return `<p class="kicker">${esc(L.kick_gate)}</p>`;
+  return `<p class="kicker">${esc(fill(L.kick_low,{o:n('origins',ev.origins),p:n('positions_n',ev.positions.length)}))}</p>`;
 }
 function forkBox(f){
   if(!f) return '';
-  const reads=f.readings.map(r=>`<div class="read${r.guess?' guess':''}"><b>${esc(r.position)}</b><p>${esc(r.claim)}</p><small>${esc(r.speaker)}${r.guess?', lien deviné par le moteur':''} · ${link(r.url,'source')}</small></div>`).join('');
-  return `<aside class="fork" aria-label="Bifurcation"><p class="fact">${esc(f.fact)}</p>`+
-    `<p class="src">Fait partagé : ${link(f.url,esc(f.source))}, rapporté par ${plural(f.reported_by,'source indépendante','sources indépendantes')}. Voici comment les positions le lisent :</p>`+
-    `<div class="reads">${reads}</div><a class="more" href="${esc(f.topic)}.html">Tous les faits et toutes les positions sur cette question</a></aside>`;
+  const reads=f.readings.map(r=>`<div class="read${r.guess?' guess':''}"><b>${esc(r.position)}</b><p>${esc(r.claim)}</p><small>${esc(r.speaker)}${r.guess?', '+esc(L.guessed):''} · ${link(r.url,esc(L.source))}</small></div>`).join('');
+  return `<aside class="fork" aria-label="${esc(L.fork_label)}"><p class="fact">${esc(f.fact)}</p>`+
+    `<p class="src">${fill(esc(L.fact_line),{src:link(f.url,esc(f.source)),n:esc(n('sources_n',f.reported_by))})}</p>`+
+    `<div class="reads">${reads}</div><a class="more" href="${esc(f.topic)}.html">${esc(L.all_topic)}</a></aside>`;
 }
 
 /* --- fold 1: the front page, by event --- */
 function une(){
   const [lead,...rest]=D.events;
-  if(!lead) return `<p>Aucun événement dans cette édition. Les sources n'ont rien renvoyé ; l'état de chaque source est sous « Source ».</p>`;
+  if(!lead) return `<p>${esc(L.no_events)}</p>`;
+  const deck=`${n('articles',lead.articles.length)}, ${n('origins',lead.origins)}${lead.topic?'. '+fill(L.question,{q:lead.topic.question}):''}`;
   const leadHtml=`<article class="story lead">${kicker(lead)}<h2>${esc(lead.title)}</h2>`+
-    `<p class="deck">${plural(lead.articles.length,'article','articles')}, ${plural(lead.origins,'origine indépendante','origines indépendantes')}${lead.topic?`. La question derrière : ${esc(lead.topic.question)}`:''}</p>`+
-    strip(lead)+forkBox(lead.fork)+heads(lead)+margin(lead,true)+`</article>`;
+    `<p class="deck">${esc(deck)}</p>`+strip(lead)+forkBox(lead.fork)+heads(lead)+margin(lead,true)+`</article>`;
   const seconds=rest.map(ev=>`<article class="story">${kicker(ev)}<h3>${esc(ev.title)}</h3>${strip(ev)}${forkBox(ev.fork)}${heads(ev)}${margin(ev,false)}</article>`).join('');
-  const topics=D.topics.map(t=>`<a class="topic" href="${esc(t.slug)}.html"><b>${esc(t.question)}</b><span>${plural(t.roots,'fait partagé','faits partagés')}, ${plural(t.claims,'affirmation','affirmations')}, ${plural(t.forks,'bifurcation','bifurcations')}. ${t.live} documents de cette édition${t.to_approve?`, ${plural(t.to_approve,'fait','faits')} à valider`:''}.</span></a>`).join('');
-  const circulating=D.unlinked.slice(0,6).map(note).join('')||`<p class="sub">Rien qui circule hors des événements couverts.</p>`;
+  const topics=D.topics.map(t=>`<a class="topic" href="${esc(t.slug)}.html"><b>${esc(t.question)}</b><span>${esc(fill(L.topic_line,{f:n('facts_n',t.roots),c:n('claims_n',t.claims),k:n('forks_n',t.forks),l:t.live,a:t.to_approve?n('approve_n',t.to_approve):''}))}</span></a>`).join('');
+  const circulating=D.unlinked.slice(0,6).map(note).join('')||`<p class="sub">${esc(L.margin_none)}</p>`;
   return `<div class="front"><div class="main">${leadHtml}<div class="seconds">${seconds}</div></div>`+
-    `<div class="side"><section><h2>Les questions tracées</h2><p class="sub">Les faits que toutes les positions doivent prendre en compte, et où elles bifurquent.</p>${topics}</section>`+
-    `<section><h2>En marge</h2><p class="sub">Ce qui circule sur les réseaux sans qu'aucun événement couvert n'y corresponde. Attention, pas preuve.</p>${circulating}</section></div></div>`;
+    `<div class="side"><section><h2>${esc(L.topics_h)}</h2><p class="sub">${esc(L.topics_sub)}</p>${topics}</section>`+
+    `<section><h2>${esc(L.margin_h)}</h2><p class="sub">${esc(L.margin_sub)}</p>${circulating}</section></div></div>`;
 }
 
 /* --- fold 2: by position. Read a row to see one event through five positions. --- */
 function spectre(){
-  const hd=`<div class="hd">Événement</div>`+POS.map(p=>`<div class="hd">${esc(p.label)}</div>`).join('');
+  const hd=`<div class="hd">${esc(L.grid_event)}</div>`+POS.map(p=>`<div class="hd">${esc(p.label)}</div>`).join('');
   const rows=D.events.map(ev=>{
     const cells=POS.map(p=>{const as=ev.articles.filter(a=>a.spectrum===p.id);
-      return `<div class="cell">${as.length?as.map(a=>`${link(a.url,esc(a.title))}<i>${esc(a.source)}</i>`).join(''):'<span class="empty">Pas de titre</span>'}</div>`}).join('');
-    return `<div class="ev"><b>${esc(ev.title)}</b><span>${plural(ev.origins,'origine','origines')}${ev.gate?', tracé':''}</span></div>${cells}`}).join('');
+      return `<div class="cell">${as.length?as.map(a=>`${link(a.url,esc(a.title))}<i>${esc(a.source)}</i>`).join(''):`<span class="empty">${esc(L.grid_empty)}</span>`}</div>`}).join('');
+    return `<div class="ev"><b>${esc(ev.title)}</b><span>${esc(n('origins_short',ev.origins))}${ev.gate?esc(L.traced_short):''}</span></div>${cells}`}).join('');
   return `<div class="scroll"><div class="grid5">${hd}${rows}</div></div>`;
 }
 
@@ -242,8 +254,8 @@ function sources(){
   D.sources.forEach(s=>{(groups[s.tier]=groups[s.tier]||[]).push(s)});
   return `<div class="ours">${Object.entries(groups).map(([tier,rows])=>`<section><h3>${esc(tier)}</h3>${rows.map(s=>{
     const ok=s.status==='ok';
-    const state=ok?`${plural(s.items,'article','articles')}${s.partial?`, ${s.partial} partiel${s.partial>1?'s':''}`:''}`:(s.status==='empty'?'rien de récent':'pas de réponse');
-    return `<div class="src-row"><span class="s ${ok?'ok':'bad'}">${esc(state)}</span>${link(s.url,esc(s.name))}<small>${esc(s.spectrum)}. ${esc(s.basis)}${s.error?' Erreur : '+esc(s.error):''}</small></div>`}).join('')}</section>`).join('')}</div>`;
+    const state=ok?n('state_items',s.items)+(s.partial?L.state_partial.replace('{n}',s.partial):''):(s.status==='empty'?L.state_empty:L.state_error);
+    return `<div class="src-row"><span class="s ${ok?'ok':'bad'}">${esc(state)}</span>${link(s.url,esc(s.name))}<small>${esc(s.spectrum)}. ${esc(s.basis)}${s.error?' '+esc(L.error)+' : '+esc(s.error):''}</small></div>`}).join('')}</section>`).join('')}</div>`;
 }
 
 /* --- fold 4: social, by platform --- */
@@ -252,29 +264,24 @@ function reseaux(){
   return `<div class="plats">${D.platforms.map(pl=>{
     const posts=all.filter(p=>p.platform===pl.platform);
     const why=pl.notes.length?` ${esc(pl.notes.join(' ; '))}.`:'';
-    return `<section><h3>${esc(pl.platform.charAt(0).toUpperCase()+pl.platform.slice(1))}</h3><p class="meta">${plural(pl.posts,'post lu','posts lus')} en ${plural(pl.calls,'appel','appels')}.${why}</p>${posts.slice(0,12).map(p=>note(p).replace('</small>',p.ev?` · à propos de « ${esc(p.ev)} »</small>`:'</small>')).join('')||'<p class="sub">Aucun post.</p>'}</section>`}).join('')}</div>`;
+    const line=fill(L.posts_line,{p:n('posts_read',pl.posts),c:n('calls',pl.calls)});
+    return `<section><h3>${esc(pl.platform.charAt(0).toUpperCase()+pl.platform.slice(1))}</h3><p class="meta">${esc(line)}${why}</p>${posts.slice(0,12).map(p=>note(p).replace('</small>',p.ev?` · ${esc(fill(L.about,{e:p.ev}))}</small>`:'</small>')).join('')||`<p class="sub">${esc(L.no_posts)}</p>`}</section>`}).join('')}</div>`;
 }
 
-const NOTES={
-  une:`Les événements du jour, du plus couvert au moins couvert. La bande sous chaque titre montre quelles positions l'ont couvert, de la gauche à la droite, avec les initiales des médias. Un événement est tracé quand au moins ${D.gate.origins} origines indépendantes, sur au moins ${D.gate.positions} positions, le couvrent.`,
-  spectre:`Chaque ligne est un événement, chaque colonne une position. Lisez une ligne pour voir le même événement par cinq bouts. Une case vide est une absence de titre, pas un jugement.`,
-  sources:`Toutes les sources de l'édition, par type, avec ce qu'elles ont renvoyé cette fois. La position de chaque source est un jugement éditorial écrit et discutable, jamais utilisé pour classer.`,
-  reseaux:`Ce qui circule sur Bluesky, Mastodon, Reddit et X (avec une clé). Les posts sont montrés tels quels, avec leur lien, et ne comptent jamais comme source ni comme preuve.`,
-};
 const render={une,spectre,sources,reseaux}, done={};
 function show(name){
   document.querySelectorAll('.fold button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fold===name)));
   Object.keys(render).forEach(k=>{const el=document.getElementById(k); el.hidden=k!==name; if(k===name && !done[k]){el.innerHTML=render[k](); done[k]=true}});
-  document.getElementById('fold-note').textContent=NOTES[name];
+  document.getElementById('fold-note').textContent=fill(L.notes[name],{o:D.gate.origins,p:D.gate.positions});
   if(location.hash.slice(1)!==name) history.replaceState(null,'',name==='une'?location.pathname:'#'+name);
+  document.querySelectorAll('#editions a').forEach(a=>{a.hash=name==='une'?'':name});
 }
 document.querySelector('.fold').addEventListener('click',e=>{const b=e.target.closest('button[data-fold]'); if(b) show(b.dataset.fold)});
 show(render[location.hash.slice(1)]?location.hash.slice(1):'une');
 
 document.getElementById('colophon').innerHTML=
-  `<p>Newsie ne classe pas les sources et ne dit pas qui a raison. Il compte les origines indépendantes : les reprises d'une même dépêche et les titres d'un même groupe comptent une fois.</p>`+
-  `<p>Les faits proposés à partir de sources officielles collectées en direct restent « à valider » tant qu'une personne ne les a pas approuvés. Les liens devinés par le moteur sont en pointillés.</p>`+
-  `<p>Code et méthode : <a href="https://github.com/sacha-l/newsie">github.com/sacha-l/newsie</a>.</p>`;
+  `<p>${esc(L.colophon[0])}</p><p>${esc(L.colophon[1])}</p>`+
+  `<p>${esc(L.colophon[2])} <a href="https://github.com/sacha-l/newsie">github.com/sacha-l/newsie</a>.</p>`;
 }
 </script>
 </body>

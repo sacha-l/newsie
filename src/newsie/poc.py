@@ -28,6 +28,7 @@ from newsie.adapters.registry import AdapterRouter
 from newsie.config import Settings
 from newsie.domain import Article, Source, SourceTier, Spectrum, Story
 from newsie.embeddings import EmbeddingProvider, LexicalEmbeddingProvider, OpenAIEmbeddingProvider
+from newsie.i18n import DAYS, EDITIONS, MONTHS, POSITIONS, SERVER, TIERS, edition_ui
 from newsie.pipeline import DigestPipeline, PipelineResult
 from newsie.social_feeds import SocialCollection, collect_social, fixture_fetch, link_posts
 from newsie.sources import load_seed_sources
@@ -55,14 +56,6 @@ SPECTRUM_POSITIONS = (
 LEXICAL_THRESHOLD = 0.4
 LIVE_DOC_CHARS = 1500
 LIVE_DOC_SENTENCES = 8
-
-LIVE_FOOT = (
-    "Page produite par le moteur Newsie à partir du corpus du sujet et des articles collectés "
-    "lors de la dernière exécution. Les faits issus de sources officielles collectées en direct "
-    "sont proposés par le moteur et restent « à valider » tant qu'une personne ne les a pas "
-    "approuvés. Les liens en pointillés sont devinés. Les positions sont regroupées par ce qui "
-    "est défendu, non par qui le défend. Aucun score, aucun classement."
-)
 
 
 @dataclass
@@ -233,32 +226,49 @@ def live_document(article: Article, source: Source) -> Document:
     )
 
 
-def _same_fact(a: str, b: str) -> bool:
-    from newsie.tracing.text import content_words, figures
+def _same_fact(a: str, b: str, lang: str = "fr") -> bool:
+    from newsie.tracing.text import content_words, quantities, shared_figures
 
-    shared_f = figures(a) & figures(b)
-    wa, wb = set(content_words(a)), set(content_words(b))
+    wa, wb = set(content_words(a, lang=lang)), set(content_words(b, lang=lang))
     if wa and wb and len(wa & wb) / len(wa | wb) >= 0.8:
         return True  # the same sentence, give or take a word
-    return bool(shared_f) and len(wa & wb) >= 2
+    return bool(shared_figures(quantities(a), quantities(b))) and len(wa & wb) >= 2
+
+
+def _same_sentence(a: str, b: str, lang: str) -> bool:
+    from newsie.tracing.text import content_words
+
+    wa, wb = set(content_words(a, lang=lang)), set(content_words(b, lang=lang))
+    return bool(wa and wb) and len(wa & wb) / len(wa | wb) >= 0.6
 
 
 def _split_repeats(corpus: Corpus, live: list[Document]) -> list[Document]:
-    """A live official sentence that restates a fact the topic already has is not a new fact.
+    """Live documents must not repeat what the topic already holds.
 
-    It is kept as reporting of that fact (kind "news"), so it adds to "reported by"
-    instead of showing the same fact twice.
+    - A live official sentence that restates a known fact is kept as reporting of it
+      (kind "news"), so it adds to "reported by" instead of showing the fact twice.
+    - A live sentence from a speaker already in the corpus that says what that speaker's
+      corpus document already says is dropped, so a claim never shows twice.
     """
+    lang = corpus.language
     known = [s for d in corpus.documents if d.kind == "official" for s in sentences(d.text)]
+    said: dict[str, list[str]] = {}
+    for d in corpus.documents:
+        said.setdefault(d.origin, []).extend(sentences(d.text))
     out: list[Document] = []
     for doc in live:
+        own = said.get(doc.origin, [])
+        kept = [s for s in sentences(doc.text) if not any(_same_sentence(s, o, lang) for o in own)]
+        if not kept:
+            continue
+        doc = replace(doc, text=" ".join(kept))
         if doc.kind != "official":
             out.append(doc)
             continue
         fresh: list[str] = []
         repeats: list[str] = []
-        for sent in sentences(doc.text):
-            (repeats if any(_same_fact(sent, k) for k in known) else fresh).append(sent)
+        for sent in kept:
+            (repeats if any(_same_fact(sent, k, lang) for k in known) else fresh).append(sent)
         if fresh:
             out.append(replace(doc, text=" ".join(fresh)))
         if repeats:
@@ -267,7 +277,11 @@ def _split_repeats(corpus: Corpus, live: list[Document]) -> list[Document]:
 
 
 def trace_topics(
-    articles: list[Article], sources: dict[str, Source], topics_dir: Path = TOPICS_DIR
+    articles: list[Article],
+    sources: dict[str, Source],
+    topics_dir: Path = TOPICS_DIR / "fr",
+    *,
+    edition: str = "fr",
 ) -> list[TopicResult]:
     results: list[TopicResult] = []
     for path in sorted(topics_dir.glob("*.yaml")):
@@ -291,7 +305,7 @@ def trace_topics(
         for root in traced.roots:
             if root.source.id.startswith("live-"):
                 root.status = "proposed"
-                root.approved_by = "à valider (proposé par le moteur)"
+                root.approved_by = SERVER.get(edition, SERVER["fr"])["to_approve"]
                 proposed += 1
         results.append(
             TopicResult(corpus.slug, corpus.title, corpus.question, traced, len(live), proposed)
@@ -308,7 +322,7 @@ def run_poc(
     edition: str = "fr",
     live: bool = False,
     social: bool = True,
-    topics_dir: Path = TOPICS_DIR,
+    topics_dir: Path | None = None,
     now: datetime | None = None,
     max_fetches: int = 400,
 ) -> PocResult:
@@ -328,14 +342,14 @@ def run_poc(
     sources = load_seed_sources(demo_mode=not live, edition=edition)
     for src in sources:
         store.upsert_source(src)
-    adapter = AdapterRouter(allow_fixture_fallback=False) if live else FixtureAdapter()
+    adapter = AdapterRouter(allow_fixture_fallback=False) if live else FixtureAdapter(edition)
     pipeline = DigestPipeline(store, settings, adapter=adapter, embedder=embedder)
     result = pipeline.run()
     articles = store.list_articles()
     smap = store.sources
     health = source_health(sources, articles, result.fetch_errors)
     events = event_coverage(store.list_stories(), articles, smap)
-    topics = trace_topics(articles, smap, topics_dir)
+    topics = trace_topics(articles, smap, topics_dir or TOPICS_DIR / edition, edition=edition)
 
     # Which traced topic does each gated event belong to?
     for ev in events:
@@ -423,7 +437,8 @@ def summary(res: PocResult) -> dict[str, Any]:
 FONTS_DIR = Path(__file__).with_name("fonts")
 
 
-def write_site(res: PocResult, out: Path) -> Path:
+def write_site(res: PocResult, out: Path, editions: list[dict[str, Any]] | None = None) -> Path:
+    """Write one edition into `out`. `editions` lists every edition built beside it."""
     out.mkdir(parents=True, exist_ok=True)
     fonts = out / "fonts"
     fonts.mkdir(exist_ok=True)
@@ -431,7 +446,8 @@ def write_site(res: PocResult, out: Path) -> Path:
         (fonts / font.name).write_bytes(font.read_bytes())
     for topic in res.topics:
         if topic.live_documents:
-            page = render_topic(topic.trace, foot=LIVE_FOOT, back="./")
+            foot = SERVER.get(res.edition, SERVER["fr"])["live_foot"]
+            page = render_topic(topic.trace, foot=foot, back="./")
         else:
             page = render_topic(topic.trace, back="./")
         (out / f"{topic.slug}.html").write_text(page, encoding="utf-8")
@@ -442,25 +458,43 @@ def write_site(res: PocResult, out: Path) -> Path:
         json.dumps(summary(res), ensure_ascii=False, indent=2), encoding="utf-8"
     )
     index = out / "index.html"
-    index.write_text(render_edition(res), encoding="utf-8")
+    index.write_text(render_edition(res, editions), encoding="utf-8")
     return index
 
 
-_POS_FR = {
-    "left": "Gauche",
-    "centre-left": "Centre gauche",
-    "centre": "Centre",
-    "centre-right": "Centre droit",
-    "right": "Droite",
-    "regional": "Régional",
-    "official": "Officiel",
-    "party": "Parti",
-}
-_TIER_FR = {"reporting": "Rédactions", "official": "Sources officielles", "opinion": "Opinion"}
-_MONTHS = (
-    "janvier février mars avril mai juin juillet août septembre octobre novembre décembre"
-).split()
-_DAYS = "lundi mardi mercredi jeudi vendredi samedi dimanche".split()
+def edition_links(codes: list[str], current: str) -> list[dict[str, Any]]:
+    """Links between editions built side by side as out/<code>/."""
+    return [
+        {
+            "code": c,
+            "label": EDITIONS[c]["label"],
+            "lang": EDITIONS[c]["lang"],
+            "href": f"../{c}/",
+            "current": c == current,
+        }
+        for c in codes
+    ]
+
+
+def write_root(out: Path, codes: list[str]) -> Path:
+    """A front door that sends readers to the first edition, with links to all of them."""
+    first = codes[0]
+    links = "".join(
+        f'<li><a href="{c}/" hreflang="{EDITIONS[c]["lang"]}" lang="{EDITIONS[c]["lang"]}">'
+        f"{escape(EDITIONS[c]['label'])}</a></li>"
+        for c in codes
+    )
+    page = (
+        '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">'
+        f'<meta http-equiv="refresh" content="0; url={first}/">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        '<title>Newsie</title></head><body style="font-family:Georgia,serif;padding:24px">'
+        f"<h1>Newsie</h1><ul>{links}</ul></body></html>"
+    )
+    path = out / "index.html"
+    out.mkdir(parents=True, exist_ok=True)
+    path.write_text(page, encoding="utf-8")
+    return path
 
 
 def _safe_url(value: str) -> str:
@@ -519,13 +553,24 @@ def _fork_for(topic: TopicResult | None) -> dict[str, Any] | None:
     }
 
 
-def edition_data(res: PocResult) -> dict[str, Any]:
+def _date_label(when: datetime, edition: str) -> str:
+    from zoneinfo import ZoneInfo
+
+    meta = EDITIONS.get(edition, EDITIONS["fr"])
+    local = when.astimezone(ZoneInfo(meta["tz"]))
+    lang = meta["lang"]
+    day = DAYS[lang].split()[local.weekday()]
+    month = MONTHS[lang].split()[local.month - 1]
+    if lang == "de":
+        return f"{day}, {local.day}. {month} {local.year}, {local:%H:%M} Uhr"
+    return f"{day.capitalize()} {local.day} {month} {local.year}, {local:%H:%M}"
+
+
+def edition_data(res: PocResult, editions: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     s = summary(res)
-    local = res.ran_at.astimezone()
-    date_label = (
-        f"{_DAYS[local.weekday()].capitalize()} {local.day} {_MONTHS[local.month - 1]} "
-        f"{local.year}, {local:%H:%M}"
-    )
+    lang = EDITIONS.get(res.edition, EDITIONS["fr"])["lang"]
+    pos_names, tier_names = POSITIONS[lang], TIERS[lang]
+    date_label = _date_label(res.ran_at, res.edition)
     names = {h.source.id: h.source for h in res.sources}
     topics = {t.slug: t for t in res.topics}
     events = []
@@ -558,6 +603,8 @@ def edition_data(res: PocResult) -> dict[str, Any]:
         )
     return {
         "edition": res.edition,
+        "region": EDITIONS.get(res.edition, EDITIONS["fr"])["region"],
+        "editions": editions or edition_links([res.edition], res.edition),
         "live": res.mode == "live",
         "date": date_label,
         "stats": {
@@ -570,7 +617,7 @@ def edition_data(res: PocResult) -> dict[str, Any]:
             "posts": s["social"]["posts"],
         },
         "gate": {"origins": GATE_ORIGINS, "positions": GATE_POSITIONS},
-        "positions": [{"id": p.value, "label": _POS_FR[p.value]} for p in SPECTRUM_POSITIONS],
+        "positions": [{"id": p.value, "label": pos_names[p.value]} for p in SPECTRUM_POSITIONS],
         "events": events,
         "topics": [
             {
@@ -587,8 +634,8 @@ def edition_data(res: PocResult) -> dict[str, Any]:
             {
                 "name": h.source.name,
                 "url": _safe_url(h.source.homepage_url),
-                "tier": _TIER_FR.get(h.source.tier.value, h.source.tier.value),
-                "spectrum": _POS_FR.get(h.source.spectrum.value, h.source.spectrum.value),
+                "tier": tier_names.get(h.source.tier.value, h.source.tier.value),
+                "spectrum": pos_names.get(h.source.spectrum.value, h.source.spectrum.value),
                 "basis": h.source.spectrum_basis,
                 "items": h.items,
                 "full": h.full_text,
@@ -606,10 +653,25 @@ def edition_data(res: PocResult) -> dict[str, Any]:
     }
 
 
-def render_edition(res: PocResult) -> str:
-    payload = json.dumps(edition_data(res), ensure_ascii=False).replace("</", "<\\/")
-    title = f"Newsie, édition {res.edition.upper()}"
-    return _EDITION.replace("__TITLE__", escape(title)).replace("__DATA__", payload)
+def render_edition(res: PocResult, editions: list[dict[str, Any]] | None = None) -> str:
+    ui = edition_ui(res.edition)
+    payload = json.dumps(edition_data(res, editions), ensure_ascii=False).replace("</", "<\\/")
+    strings = json.dumps(ui, ensure_ascii=False).replace("</", "<\\/")
+    page = _EDITION
+    for key, value in (
+        ("__LANG__", ui["html_lang"]),
+        ("__TITLE__", ui["title"]),
+        ("__DESC__", ui["description"]),
+        ("__MOTTO__", ui["motto"]),
+        ("__SWITCH__", ui["switch"]),
+        ("__FOLD__", ui["fold"]),
+        ("__F_UNE__", ui["folds"]["une"]),
+        ("__F_SPECTRE__", ui["folds"]["spectre"]),
+        ("__F_SOURCES__", ui["folds"]["sources"]),
+        ("__F_RESEAUX__", ui["folds"]["reseaux"]),
+    ):
+        page = page.replace(key, escape(value))
+    return page.replace("__L__", strings).replace("__DATA__", payload)
 
 
 _EDITION = (Path(__file__).with_name("edition.html")).read_text(encoding="utf-8")

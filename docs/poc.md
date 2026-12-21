@@ -35,11 +35,33 @@ uv run newsie validate-sources --edition fr --json source-health.json
 
 Or run the **source health** workflow from the GitHub Actions tab. It checks every feed and uploads the report together with a live POC build.
 
+## Editions: France and Deutschland
+
+An edition is a region and its language together. Each one has its own:
+
+| | France | Deutschland |
+|---|---|---|
+| Sources | `data/sources_fr.yaml` (60, 49 origins) | `data/seed_sources.yaml` (41, 41 origins) |
+| Social feeds | `data/social_fr.yaml` | `data/social_de.yaml` |
+| Topics | `data/topics/fr/` (pensions) | `data/topics/de/` (Mietrechtspaket II) |
+| Interface | French | German |
+| Offline fixtures | `adapters/fixture_fr.py` | `adapters/fixture_de.py` |
+
+`newsie poc` builds both side by side (`<out>/fr/`, `<out>/de/`) with links between them and a front door at `<out>/index.html` that opens the French edition. Interface strings live in `src/newsie/i18n.py`; the pages get them as JSON and never mix languages. A topic's `language` field (`fr` or `de`) picks the tracing engine's word rules: stop words, stems, and German dates such as "am 17. Dezember".
+
+The German registry gained what it lacked for a fair spectrum: outlets on the right (Junge Freiheit, Tichys Einblick, Cicero) and more on the left (nd, der Freitag, junge Welt), the tenant and landlord associations (Deutscher Mieterbund, Haus & Grund), the trade-union and employer federations (DGB, BDA), three economic institutes (IW, DIW, ifo) and Destatis. Their feed addresses are unverified like the French ones; run `newsie validate-sources --edition de`.
+
+The German topic is the rent-law reform from the research branch's worked example, written as a corpus from its four real sources. A wire report of the law's text is marked `facts: true`, so its sentences can be facts until the official text is online. Sentences that repeat an official fact count as reporting it.
+
+Engine changes that came with the second language:
+- Figures match only with the same unit: "3 %" and "3 Wohnungen" are different figures.
+- A live article from a speaker already in the topic corpus drops the sentences that speaker already says there, so a claim never shows twice.
+
 ## Published edition
 
 https://newsie-git-poc-combined-sachalanskys-projects.vercel.app
 
-Vercel builds this branch with `scripts/vercel_build.sh` (see `vercel.json`): a live run of at most 15 minutes, then the offline example edition if the live run fails or finds no article. The page states which one you are reading. Set `X_BEARER_TOKEN` in the Vercel project to add X, and `NEWSIE_EDITION=de` for the German edition. The FastAPI app in `api/` is left out of this branch's deploys (`.vercelignore`); `main` keeps its own setup.
+Vercel builds this branch with `scripts/vercel_build.sh` (see `vercel.json`): a live run of both editions, at most 20 minutes. An edition whose live run finds no article is replaced by its example run, and the page says which one you are reading. Set `X_BEARER_TOKEN` in the Vercel project to add X. The FastAPI app in `api/` is left out of this branch's deploys (`.vercelignore`); `main` keeps its own setup.
 
 The edition page is one newspaper, readable along four axes:
 

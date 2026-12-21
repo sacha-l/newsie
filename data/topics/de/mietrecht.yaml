@@ -1,0 +1,93 @@
+# Newsie Demo-Korpus (Deutschland): Mietrechtspaket II, vom Bundestag am 17. Dezember 2026 beschlossen.
+#
+# Jeder `text` ist eine kurze deutsche Zusammenfassung dessen, was die Quelle berichtet,
+# für dieses Korpus geschrieben und keine Kopie. Sätze in Anführungszeichen sind kurze
+# Zitate, wie sie auf der angegebenen Seite stehen. Jede Zeile gegen `url` prüfen.
+# Grundlage: die Quellen des Mietrechts-Beispiels auf research/tracing-engine
+# (docs/demo/rent-reform.html) und die Stellungnahme von Haus & Grund (am 21.12.2026 gelesen).
+#
+# kind: official | news | think_tank | politician | employer | union | association
+#   official  -> Sätze können geteilte Fakten werden
+#   news      -> zählt für "berichtet von", nie als Behauptung
+#                (mit facts: true auch Faktenquelle, etwa eine Agenturmeldung zum Gesetzestext)
+#   andere    -> ihre Sätze sind Behauptungen
+#
+# Die Freigabe der Fakten ist in v1 simuliert.
+
+topic:
+  slug: mietrecht
+  title: Mietrecht
+  question: "Schützt das Mietrechtspaket die Mieter, oder belastet es die Vermieter zu sehr?"
+  language: de
+  keywords: [Mietrecht, Mietrechtspaket, Indexmiete, Indexmieten, Schonfristzahlung, Möblierungszuschlag, Mieterbund, "Haus & Grund", Mietrechtsreform]
+
+positions:
+  - id: mieterschutz
+    label: "Mehr Mieterschutz, notfalls weiter gehen"
+    cues: ["Mieterschutz", "richtig und notwendig", "überzogen", "nicht weit genug"]
+  - id: vermieter
+    label: "Belastet Vermieter, schafft keine Wohnung"
+    cues: ["Vermieter", "Ausfallbürgen", "Bürokratie", "keine einzige neue Wohnung", "zusätzlichen Wohnraum"]
+
+documents:
+  # ---- Amtlich: geteilte Fakten ----
+  - id: breg-2026
+    speaker: Bundesregierung
+    kind: official
+    group: bundesregierung
+    date: 2026-12-17
+    url: https://www.bundesregierung.de/breg-de/aktuelles/besserer-schutz-im-mietrecht-2426570
+    text: >
+      In angespannten Wohnungsmärkten zählt der Teil einer jährlichen Indexmieterhöhung über 3 % nur zur Hälfte.
+      Aus einer Erhöhung um 5 % werden so 4 %.
+
+  - id: dpa-2026
+    speaker: dpa-Bericht
+    kind: news
+    facts: true
+    group: dpa
+    date: 2026-12-17
+    basis: "Agenturbericht über den beschlossenen Gesetzestext, als Faktenquelle genutzt, bis der amtliche Text vorliegt."
+    url: https://www.ihre-vorsorge.de/soziales/nachrichten/strengere-regeln-fuer-indexmietvertraege-und-kurzzeitmiete
+    text: >
+      Der Bundestag hat am 17. Dezember das Mietrechtspaket beschlossen.
+      Wer alle Mietschulden rechtzeitig nachzahlt, kann auch eine ordentliche Kündigung abwenden, einmal pro Mietverhältnis.
+      Vermieter mit bis zu 3 Wohnungen sind davon außerhalb angespannter Märkte ausgenommen.
+      Vermieter müssen den Möblierungszuschlag vor Vertragsschluss ausweisen, sonst gilt die Wohnung für die Miete als unmöbliert.
+      Bei Indexmieten zählt in angespannten Märkten der Teil einer Erhöhung über 3 % nur zur Hälfte.
+
+  # ---- Verbände: Behauptungen ----
+  - id: mieterbund-2026
+    speaker: Deutscher Mieterbund
+    kind: association
+    group: mieterbund
+    position: mieterschutz
+    basis: "Interessenverband der Mieterinnen und Mieter."
+    date: 2026-12-17
+    url: https://mieterbund.de/aktuelles/meldungen/bundestag-beschliesst-reformpaket-fuer-mehr-mieterschutz/
+    text: >
+      Die Begrenzung der Indexmieterhöhung über 3 % ist richtig und notwendig.
+      Die Pflicht, den Möblierungszuschlag vor Vertragsschluss auszuweisen, ist richtig und notwendig.
+      Dass Vermieter mit bis zu 3 Wohnungen von der Schonfristzahlung ausgenommen sind, hält der Verband für überzogen: „Die Ausnahmen für private Kleinvermieter halten wir aber für überzogen.“
+      Insgesamt hält der Mieterbund das Paket für vertretbar.
+
+  - id: hausundgrund-2026
+    speaker: Haus & Grund
+    kind: association
+    group: hausundgrund
+    position: vermieter
+    basis: "Interessenverband privater Haus-, Wohnungs- und Grundeigentümer."
+    date: 2026-12-17
+    url: https://www.hausundgrund.de/mietrechtspaket-ii-mehr-regulierung-aber-keine-einzige-neue-wohnung
+    text: >
+      Wenn Mieter jede ordentliche Kündigung wegen Mietschulden durch Nachzahlung abwenden können, tragen Vermieter mehr Risiko: „Der Staat darf private Vermieter nicht zum Ausfallbürgen für Mietschulden machen.“
+      Die Ausnahme für Vermieter mit bis zu 3 Wohnungen ist zu eng, weil sie in angespannten Märkten nicht gilt.
+      Die Kappung der Indexmiete über 3 % verlagert das Inflationsrisiko allein auf die Vermieter.
+      Die Auskunftspflichten zum Möblierungszuschlag schaffen Bürokratie und neuen Streit.
+      Keine dieser Regelungen schafft zusätzlichen Wohnraum.
+
+glossary:
+  - [Indexmiete, Indexmieten, Indexmieterhöhung, Indexmietverträge]
+  - [Möblierungszuschlag, möbliert, unmöbliert, Möblierung]
+  - [Schonfristzahlung, nachzahlt, Nachzahlung, Mietschulden, Kündigung]
+  - [Kleinvermieter, Wohnungen]

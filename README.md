@@ -9,7 +9,7 @@ The first version is built around the 2027 French presidential election (first r
 It doesn't tell you who is right or who to vote for. It shows which values lead each position to its conclusion, and lets you check every step.
 
 > **Read the POC edition: https://newsie-git-poc-combined-sachalanskys-projects.vercel.app**
-> A newspaper you can read by event, by position (left to right), by source or by social network. Vercel rebuilds it on every push to `poc/combined`, from live feeds when they answer. Otherwise it shows the example edition, and the page says so.
+> Two editions, **France** (French sources, French interface) and **Deutschland** (German sources, German interface), with a switch in the masthead. Each reads like a newspaper: by event, by position (left to right), by source or by social network. Vercel rebuilds it on every push to `poc/combined`, from live feeds when they answer. Otherwise it shows the example edition, and the page says so.
 
 > **POC branch (`poc/combined`):** the three branches (`engine/retraites-v1`, `cursor-rework`, `research/tracing-engine`) are joined into one run: 60 French sources and social feeds → events → coverage gate → live-fed tracing → topic pages. `uv run newsie poc` (offline) or `uv run newsie poc --live`. See [`docs/poc.md`](docs/poc.md).
 
@@ -56,7 +56,7 @@ flowchart LR
 - Stance per claim and passage, with labels computed from counts by a fixed rule
 - Citation validator, human approval path, budgets, loop guards and a kill switch
 
-**Tracing engine v1** (`src/newsie/tracing/`, branch `engine/retraites-v1`): reads a French topic corpus (`data/topics/retraites.yaml`) and produces shared facts with independent-source counts, claims grouped by position, claim-to-fact links (explicit when a figure is repeated, otherwise marked as a guess), forks, omissions and claims that rest on no shared fact, then renders the topic page. Every step is a plain rule, so the same corpus always gives the same page. Fact approval is mocked in v1.
+**Tracing engine v1** (`src/newsie/tracing/`, branch `engine/retraites-v1`): reads a French topic corpus (`data/topics/fr/retraites.yaml`) and produces shared facts with independent-source counts, claims grouped by position, claim-to-fact links (explicit when a figure is repeated, otherwise marked as a guess), forks, omissions and claims that rest on no shared fact, then renders the topic page. Every step is a plain rule, so the same corpus always gives the same page. Fact approval is mocked in v1.
 
 **Still to build** (see the plan): feeding the engine from live ingest instead of a hand-written corpus, an LLM step for claim extraction, and human approval of facts.
 
@@ -94,7 +94,8 @@ The full research notes, the reasoning-scheme catalogue and the validation tests
 
 ```bash
 uv sync --group dev
-uv run newsie poc                               # combined POC, offline -> build/poc/index.html
+uv run newsie poc                               # both editions, offline -> build/poc/fr/ and build/poc/de/
+uv run newsie poc --edition de                  # one edition
 uv run newsie poc --live                        # same, with real feeds and social posts
 uv run newsie validate-sources --edition fr     # check every French feed
 uv run newsie trace                             # tracing engine on the pensions corpus -> build/retraites.html

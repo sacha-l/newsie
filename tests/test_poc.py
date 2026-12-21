@@ -242,3 +242,71 @@ def test_edition_data_prints_a_fork_with_readings_from_several_positions() -> No
         "right",
     ]
     assert not data["live"]
+
+
+# ---------------------------------------------------------------- editions
+
+
+def test_german_registry_covers_the_spectrum_too() -> None:
+    sources = load_live_sources(edition="de")
+    reporting = {s.spectrum for s in sources if s.tier == SourceTier.REPORTING}
+    for position in (
+        Spectrum.LEFT,
+        Spectrum.CENTRE_LEFT,
+        Spectrum.CENTRE,
+        Spectrum.CENTRE_RIGHT,
+        Spectrum.RIGHT,
+    ):
+        assert position in reporting, position
+    parties = {s.id for s in sources if s.spectrum == Spectrum.PARTY}
+    assert {"cdu", "csu", "spd", "gruene", "fdp", "linke", "afd", "bsw"} <= parties
+    assert {"mieterbund", "hausundgrund"} <= {s.id for s in sources}
+    assert all(s.language == "de" and s.spectrum_basis for s in sources)
+
+
+def test_german_text_rules() -> None:
+    from newsie.tracing.text import content_words, quantities, sentences, shared_figures
+
+    assert sentences("Der Bundestag hat am 17. Dezember beschlossen. Das gilt ab 2027.") == [
+        "Der Bundestag hat am 17. Dezember beschlossen.",
+        "Das gilt ab 2027.",
+    ]
+    assert sentences("Le COR prévoit un déficit en 2030. Le débat reprend.") == [
+        "Le COR prévoit un déficit en 2030.",
+        "Le débat reprend.",
+    ]
+    assert "und" not in content_words("Mieter und Vermieter", lang="de")
+    # Same number, different unit: not the same figure.
+    assert not shared_figures(quantities("bis zu 3 Wohnungen"), quantities("über 3 % Erhöhung"))
+    assert shared_figures(quantities("über 3 % pro Jahr"), quantities("3 Prozent mehr")) == {"3"}
+
+
+def test_german_poc_traces_the_rent_law_in_german(tmp_path: Path) -> None:
+    from newsie.poc import edition_links
+
+    res = run_poc(_settings(), edition="de", live=False, now=NOW)
+    passing = [e for e in res.events if e.passes_gate]
+    assert len(passing) == 1 and passing[0].topic == "mietrecht"
+    [topic] = res.topics
+    assert topic.trace.corpus.language == "de" and topic.trace.forks
+    texts = [c.sentence.text for c in topic.trace.claims]
+    assert len(texts) == len(set(texts)), "a live claim must not repeat the corpus"
+    index = write_site(res, tmp_path / "de", edition_links(["fr", "de"], "de"))
+    html = index.read_text(encoding="utf-8")
+    assert '<html lang="de">' in html and "Lesen nach" in html
+    assert '"href": "../fr/"' in html and '"current": true' in html
+    page = (tmp_path / "de" / "mietrecht.html").read_text(encoding="utf-8")
+    assert '<html lang="de">' in page and "Gabelung" in page
+
+
+def test_cli_builds_both_editions_with_a_front_door(tmp_path: Path) -> None:
+    from newsie.cli import main
+
+    try:
+        main(["poc", "--out", str(tmp_path)])
+    except SystemExit as exc:  # main() exits with the command's code
+        assert exc.code in (0, None)
+    for code in ("fr", "de"):
+        assert (tmp_path / code / "index.html").exists()
+    root = (tmp_path / "index.html").read_text(encoding="utf-8")
+    assert "url=fr/" in root and 'href="de/"' in root

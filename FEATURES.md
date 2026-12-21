@@ -22,6 +22,7 @@ Update this file when something ships or when you want to capture a new idea (no
 | SQL persistence (Phase 2) | shipped | `sql_store.py`, `migrations/001_init.sql` |
 | Agent ingest API (`agent_derived` tier enforced) | shipped | `ingest_api.py` |
 | Source validation dry-run | shipped | `newsie validate-sources` fetches a feed and three articles and reports length, language, and truncation |
+| Editions: France and Deutschland | shipped (poc/combined) | Region and language switch; sources, social feeds, topics and interface per edition. `src/newsie/i18n.py` |
 | Combined POC (`newsie poc`) | shipped (poc/combined) | Feeds → events → coverage gate → social → live-fed tracing → edition and topic pages. `docs/poc.md` |
 | French source registry | shipped (poc/combined) | `data/sources_fr.yaml`: 60 sources, 49 origins; feeds not yet health-checked |
 | Social feeds per edition | shipped (poc/combined) | Bluesky, Mastodon, Reddit, X (token). Attention only. `data/social_fr.yaml` |

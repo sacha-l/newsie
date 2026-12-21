@@ -33,6 +33,9 @@ class Document:
     basis: str = ""
     position: str | None = None
     date: str = ""
+    # A news document may be marked as a fact source, for example a wire report of a law's
+    # text while the official text is not online yet. Its sentences can then be facts.
+    facts: bool = False
 
     @property
     def origin(self) -> str:
@@ -49,6 +52,7 @@ class Corpus:
     documents: tuple[Document, ...]
     glossary: tuple[tuple[str, ...], ...] = ()
     keywords: tuple[str, ...] = ()
+    language: str = "fr"
 
 
 @dataclass(frozen=True)
@@ -138,6 +142,7 @@ def load_corpus(path: str | Path) -> Corpus:
                 basis=d.get("basis", ""),
                 position=pos,
                 date=str(d.get("date", "")),
+                facts=bool(d.get("facts", False)),
             )
         )
     glossary = tuple(tuple(g) for g in raw.get("glossary", ()))
@@ -149,4 +154,5 @@ def load_corpus(path: str | Path) -> Corpus:
         documents=tuple(docs),
         glossary=glossary,
         keywords=tuple(str(k) for k in topic.get("keywords", ())),
+        language=str(topic.get("language", "fr")),
     )

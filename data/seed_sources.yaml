@@ -1,5 +1,5 @@
 # Curated DE/Berlin sources. Spectrum is one value from a fixed set.
-# spectrum_basis is the reason for that placement and is shown to the reader.
+# spectrum_basis (in German, shown to readers) is the reason for that placement.
 # Feed URLs were not re-checked on 16 Nov 2026. Run `newsie validate-sources`
 # before treating a new feed as healthy. Paywalled outlets may store partial text.
 sources:
@@ -10,7 +10,7 @@ sources:
     adapter: rss
     tier: reporting
     spectrum: centre
-    spectrum_basis: Public-broadcaster news desk. Placement is an editorial judgement, open to dispute.
+    spectrum_basis: "Nachrichtenredaktion des öffentlich-rechtlichen Rundfunks (ARD). Einordnung: redaktionelles Urteil, anfechtbar."
     publisher_group: ard
   - id: zdfheute
     name: ZDFheute
@@ -19,7 +19,7 @@ sources:
     adapter: rss
     tier: reporting
     spectrum: centre
-    spectrum_basis: Public-broadcaster news desk. Placement is an editorial judgement, open to dispute.
+    spectrum_basis: "Nachrichtenredaktion des öffentlich-rechtlichen Rundfunks (ZDF). Einordnung: redaktionelles Urteil, anfechtbar."
     publisher_group: zdf
   - id: deutschlandfunk
     name: Deutschlandfunk
@@ -28,7 +28,7 @@ sources:
     adapter: rss
     tier: reporting
     spectrum: centre
-    spectrum_basis: Public-broadcaster news desk. Placement is an editorial judgement, open to dispute.
+    spectrum_basis: "Öffentlich-rechtlicher Hörfunk (Deutschlandradio). Einordnung: redaktionelles Urteil, anfechtbar."
     publisher_group: deutschlandradio
   - id: dw
     name: Deutsche Welle
@@ -37,7 +37,7 @@ sources:
     adapter: rss
     tier: reporting
     spectrum: centre
-    spectrum_basis: International public broadcaster, retained from the previous seed. Placement is an editorial judgement.
+    spectrum_basis: "Öffentlich-rechtlicher Auslandsrundfunk. Einordnung: redaktionelles Urteil, anfechtbar."
     publisher_group: dw
   - id: rbb
     name: rbb24
@@ -46,7 +46,7 @@ sources:
     adapter: rss
     tier: reporting
     spectrum: regional
-    spectrum_basis: Berlin-Brandenburg public broadcaster. Tagged regional so local stories stay visible.
+    spectrum_basis: "Öffentlich-rechtlicher Sender für Berlin und Brandenburg. Als regional geführt, damit Lokales sichtbar bleibt."
     publisher_group: rbb
   - id: sueddeutsche
     name: Süddeutsche Zeitung
@@ -55,7 +55,7 @@ sources:
     adapter: rss
     tier: reporting
     spectrum: centre-left
-    spectrum_basis: Editorial judgement of the news pages. Open to dispute.
+    spectrum_basis: "Überregionale Tageszeitung; Linie häufig als Mitte-links beschrieben. Anfechtbar."
     publisher_group: sueddeutsche
   - id: zeit
     name: ZEIT ONLINE
@@ -64,7 +64,7 @@ sources:
     adapter: rss
     tier: reporting
     spectrum: centre-left
-    spectrum_basis: Editorial judgement of the news pages. Open to dispute.
+    spectrum_basis: "Wochenzeitung; Linie häufig als Mitte-links beschrieben. Anfechtbar."
     publisher_group: zeit
   - id: spiegel
     name: SPIEGEL
@@ -73,7 +73,7 @@ sources:
     adapter: rss
     tier: reporting
     spectrum: centre-left
-    spectrum_basis: Editorial judgement of the news pages. Open to dispute.
+    spectrum_basis: "Nachrichtenmagazin; Linie häufig als Mitte-links beschrieben. Anfechtbar."
     publisher_group: spiegel
   - id: taz
     name: taz
@@ -82,7 +82,7 @@ sources:
     adapter: rss
     tier: reporting
     spectrum: left
-    spectrum_basis: Editorial judgement. taz sits further left than SZ, ZEIT and SPIEGEL. Open to dispute.
+    spectrum_basis: "Tageszeitung; Linie häufig als links beschrieben, links von SZ, ZEIT und SPIEGEL. Anfechtbar."
     publisher_group: taz
   - id: faz
     name: Frankfurter Allgemeine
@@ -91,7 +91,7 @@ sources:
     adapter: rss
     tier: reporting
     spectrum: centre-right
-    spectrum_basis: Editorial judgement of the news pages. The list stops at mainstream centre-right.
+    spectrum_basis: "Überregionale Tageszeitung; Linie häufig als Mitte-rechts beschrieben. Anfechtbar."
     publisher_group: faz
   - id: welt
     name: Welt
@@ -100,7 +100,7 @@ sources:
     adapter: rss
     tier: reporting
     spectrum: centre-right
-    spectrum_basis: Editorial judgement of the news pages. Axel Springer titles share one publisher group.
+    spectrum_basis: "Tageszeitung aus dem Axel-Springer-Verlag (Titel des Verlags zählen einmal); Linie häufig als Mitte-rechts beschrieben. Anfechtbar."
     publisher_group: axel_springer
   - id: nzz
     name: NZZ Germany
@@ -109,7 +109,7 @@ sources:
     adapter: rss
     tier: reporting
     spectrum: centre-right
-    spectrum_basis: Editorial judgement of the Germany desk. Open to dispute.
+    spectrum_basis: "Deutschland-Redaktion der Neuen Zürcher Zeitung; Linie häufig als liberal-konservativ beschrieben. Anfechtbar."
     publisher_group: nzz
   - id: focus
     name: Focus
@@ -118,7 +118,7 @@ sources:
     adapter: rss
     tier: reporting
     spectrum: centre-right
-    spectrum_basis: Editorial judgement of the news pages. Open to dispute.
+    spectrum_basis: "Nachrichtenmagazin (Burda); Linie häufig als Mitte-rechts beschrieben. Anfechtbar."
     publisher_group: burda
   - id: tagesspiegel
     name: Tagesspiegel
@@ -127,7 +127,7 @@ sources:
     adapter: rss
     tier: reporting
     spectrum: centre
-    spectrum_basis: Berlin daily. Editorial judgement, open to dispute.
+    spectrum_basis: "Berliner Tageszeitung. Einordnung: redaktionelles Urteil, anfechtbar."
     publisher_group: tagesspiegel
   - id: berliner-zeitung
     name: Berliner Zeitung
@@ -136,7 +136,7 @@ sources:
     adapter: rss
     tier: reporting
     spectrum: centre-left
-    spectrum_basis: Berlin daily. Editorial judgement, open to dispute.
+    spectrum_basis: "Berliner Tageszeitung. Einordnung: redaktionelles Urteil, anfechtbar."
     publisher_group: berliner_zeitung
   - id: morgenpost
     name: Berliner Morgenpost
@@ -145,7 +145,7 @@ sources:
     adapter: rss
     tier: reporting
     spectrum: centre-right
-    spectrum_basis: Berlin daily. Editorial judgement, open to dispute.
+    spectrum_basis: "Berliner Tageszeitung (Funke). Einordnung: redaktionelles Urteil, anfechtbar."
     publisher_group: funke
   - id: bundesregierung
     name: Bundesregierung
@@ -154,7 +154,7 @@ sources:
     adapter: rss
     tier: official
     spectrum: official
-    spectrum_basis: Primary government statements. Tier is official, so agreement here is not independent reporting.
+    spectrum_basis: "Mitteilungen der Bundesregierung. Amtlich, daher nicht neutral; als amtlich gezeigt."
     publisher_group: bundesregierung
   - id: bundestag
     name: Bundestag hib
@@ -163,7 +163,7 @@ sources:
     adapter: rss
     tier: official
     spectrum: official
-    spectrum_basis: Parliamentary press service (hib). Tier is official.
+    spectrum_basis: "Pressedienst des Bundestags (hib). Amtlich."
     publisher_group: bundestag
   - id: berlin-senat
     name: Berlin Senate
@@ -172,7 +172,7 @@ sources:
     adapter: rss
     tier: official
     spectrum: official
-    spectrum_basis: Berlin Senate press office. Tier is official.
+    spectrum_basis: "Pressestelle des Berliner Senats. Amtlich, daher nicht neutral; als amtlich gezeigt."
     publisher_group: berlin_senat
   - id: cdu
     name: CDU
@@ -181,7 +181,7 @@ sources:
     adapter: rss
     tier: opinion
     spectrum: party
-    spectrum_basis: Party press feed. The party describes itself; this is not a left-right placement of a newsroom.
+    spectrum_basis: "Pressefeed der Partei. Die Partei beschreibt sich selbst."
     publisher_group: cdu
   - id: csu
     name: CSU
@@ -190,7 +190,7 @@ sources:
     adapter: rss
     tier: opinion
     spectrum: party
-    spectrum_basis: Party press feed. Separate from CDU so a CSU statement is not filed as the whole union.
+    spectrum_basis: "Pressefeed der Partei. Getrennt von der CDU geführt, damit eine CSU-Aussage nicht als CDU gilt."
     publisher_group: csu
   - id: spd
     name: SPD
@@ -199,7 +199,7 @@ sources:
     adapter: rss
     tier: opinion
     spectrum: party
-    spectrum_basis: Party press feed.
+    spectrum_basis: "Pressefeed der Partei."
     publisher_group: spd
   - id: gruene
     name: Bündnis 90/Die Grünen
@@ -208,7 +208,7 @@ sources:
     adapter: rss
     tier: opinion
     spectrum: party
-    spectrum_basis: Party press feed.
+    spectrum_basis: "Pressefeed der Partei."
     publisher_group: gruene
   - id: fdp
     name: FDP
@@ -217,7 +217,7 @@ sources:
     adapter: rss
     tier: opinion
     spectrum: party
-    spectrum_basis: Party press feed.
+    spectrum_basis: "Pressefeed der Partei."
     publisher_group: fdp
   - id: linke
     name: Die Linke
@@ -226,7 +226,7 @@ sources:
     adapter: rss
     tier: opinion
     spectrum: party
-    spectrum_basis: Party press feed.
+    spectrum_basis: "Pressefeed der Partei."
     publisher_group: linke
   - id: afd
     name: AfD
@@ -235,7 +235,7 @@ sources:
     adapter: rss
     tier: opinion
     spectrum: party
-    spectrum_basis: Party press feed. Included so a stated position can be quoted rather than inferred.
+    spectrum_basis: "Pressefeed der Partei. Aufgenommen, damit Positionen zitiert statt umschrieben werden."
     publisher_group: afd
   - id: bsw
     name: BSW
@@ -244,5 +244,162 @@ sources:
     adapter: rss
     tier: opinion
     spectrum: party
-    spectrum_basis: Party press feed.
+    spectrum_basis: "Pressefeed der Partei."
     publisher_group: bsw
+
+  # ---------- Added 21 Dec 2026: right and left outlets, associations, think tanks ----------
+  # feed_check: pattern = the site's standard feed address; unverified = run validate-sources first.
+  - id: jungefreiheit
+    name: Junge Freiheit
+    homepage_url: https://jungefreiheit.de
+    feed_url: https://jungefreiheit.de/feed/
+    adapter: rss
+    tier: reporting
+    spectrum: right
+    spectrum_basis: "Wochenzeitung; Linie häufig als nationalkonservativ beschrieben. Anfechtbar."
+    publisher_group: jungefreiheit
+    language: de
+    feed_check: pattern
+  - id: tichyseinblick
+    name: Tichys Einblick
+    homepage_url: https://www.tichyseinblick.de
+    feed_url: https://www.tichyseinblick.de/feed/
+    adapter: rss
+    tier: reporting
+    spectrum: right
+    spectrum_basis: "Online-Magazin; Linie häufig als rechtskonservativ beschrieben. Anfechtbar."
+    publisher_group: tichyseinblick
+    language: de
+    feed_check: pattern
+  - id: cicero
+    name: Cicero
+    homepage_url: https://www.cicero.de
+    feed_url: https://www.cicero.de/rss.xml
+    adapter: rss
+    tier: reporting
+    spectrum: centre-right
+    spectrum_basis: "Politikmagazin; Linie häufig als konservativ-liberal beschrieben. Anfechtbar."
+    publisher_group: cicero
+    language: de
+    feed_check: unverified
+  - id: nd
+    name: nd
+    homepage_url: https://www.nd-aktuell.de
+    feed_url: https://www.nd-aktuell.de/rss/aktuell.php
+    adapter: rss
+    tier: reporting
+    spectrum: left
+    spectrum_basis: "Tageszeitung; Linie häufig als links beschrieben. Anfechtbar."
+    publisher_group: nd
+    language: de
+    feed_check: unverified
+  - id: freitag
+    name: der Freitag
+    homepage_url: https://www.freitag.de
+    feed_url: https://www.freitag.de/@@RSS
+    adapter: rss
+    tier: reporting
+    spectrum: left
+    spectrum_basis: "Wochenzeitung; Linie häufig als links beschrieben. Anfechtbar."
+    publisher_group: freitag
+    language: de
+    feed_check: unverified
+  - id: jungewelt
+    name: junge Welt
+    homepage_url: https://www.jungewelt.de
+    feed_url: https://www.jungewelt.de/feeds/newsticker.rss
+    adapter: rss
+    tier: reporting
+    spectrum: left
+    spectrum_basis: "Tageszeitung mit erklärt marxistischer Linie. Anfechtbar."
+    publisher_group: jungewelt
+    language: de
+    feed_check: unverified
+  - id: mieterbund
+    name: Deutscher Mieterbund
+    homepage_url: https://mieterbund.de
+    feed_url: https://mieterbund.de/feed/
+    adapter: rss
+    tier: opinion
+    spectrum: centre-left
+    spectrum_basis: "Interessenverband der Mieterinnen und Mieter. Spricht für seine Mitglieder."
+    publisher_group: mieterbund
+    language: de
+    feed_check: pattern
+  - id: hausundgrund
+    name: Haus & Grund
+    homepage_url: https://www.hausundgrund.de
+    feed_url: https://www.hausundgrund.de/rss.xml
+    adapter: rss
+    tier: opinion
+    spectrum: centre-right
+    spectrum_basis: "Interessenverband privater Haus-, Wohnungs- und Grundeigentümer. Spricht für seine Mitglieder."
+    publisher_group: hausundgrund
+    language: de
+    feed_check: unverified
+  - id: dgb
+    name: Deutscher Gewerkschaftsbund
+    homepage_url: https://www.dgb.de
+    feed_url: https://www.dgb.de/rss
+    adapter: rss
+    tier: opinion
+    spectrum: centre-left
+    spectrum_basis: "Dachverband der Gewerkschaften. Spricht für seine Mitglieder."
+    publisher_group: dgb
+    language: de
+    feed_check: unverified
+  - id: bda
+    name: Bundesvereinigung der Arbeitgeberverbände
+    homepage_url: https://arbeitgeber.de
+    feed_url: https://arbeitgeber.de/feed/
+    adapter: rss
+    tier: opinion
+    spectrum: centre-right
+    spectrum_basis: "Dachverband der Arbeitgeber. Spricht für seine Mitglieder."
+    publisher_group: bda
+    language: de
+    feed_check: pattern
+  - id: iw
+    name: Institut der deutschen Wirtschaft
+    homepage_url: https://www.iwkoeln.de
+    feed_url: https://www.iwkoeln.de/rss.xml
+    adapter: rss
+    tier: opinion
+    spectrum: centre-right
+    spectrum_basis: "Wirtschaftsforschungsinstitut, von Verbänden und Unternehmen finanziert. Anfechtbar."
+    publisher_group: iw
+    language: de
+    feed_check: unverified
+  - id: diw
+    name: DIW Berlin
+    homepage_url: https://www.diw.de
+    feed_url: https://www.diw.de/de/diw_01.c.rss.de.xml
+    adapter: rss
+    tier: opinion
+    spectrum: centre-left
+    spectrum_basis: "Wirtschaftsforschungsinstitut; seine Kommentare vertreten Positionen. Anfechtbar."
+    publisher_group: diw
+    language: de
+    feed_check: unverified
+  - id: ifo
+    name: ifo Institut
+    homepage_url: https://www.ifo.de
+    feed_url: https://www.ifo.de/rss.xml
+    adapter: rss
+    tier: opinion
+    spectrum: centre
+    spectrum_basis: "Wirtschaftsforschungsinstitut; seine Stellungnahmen vertreten Positionen. Anfechtbar."
+    publisher_group: ifo
+    language: de
+    feed_check: unverified
+  - id: destatis
+    name: Statistisches Bundesamt
+    homepage_url: https://www.destatis.de
+    feed_url: https://www.destatis.de/SiteGlobals/Functions/RSSFeed/DE/RSSNewsfeed/RSSNewsfeed.xml
+    adapter: rss
+    tier: official
+    spectrum: official
+    spectrum_basis: "Amtliche Statistik."
+    publisher_group: destatis
+    language: de
+    feed_check: unverified
