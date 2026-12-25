@@ -16,6 +16,7 @@ from newsie.domain import AdapterKind, Source, Spectrum
 from newsie.events import build_event_board
 from newsie.hitl import HitlError, approve_draft, reject_draft
 from newsie.social_live import fetch_social
+from newsie.swipe.api import mount_swipe
 from newsie.web.presentation import build_digest_view, build_sources_only_view
 from newsie.web.session import DemoSession, registry
 
@@ -24,6 +25,7 @@ templates = Jinja2Templates(directory=str(WEB_DIR / "templates"))
 
 app = FastAPI(title="Newsie", version="0.2.0")
 app.mount("/static", StaticFiles(directory=str(WEB_DIR / "static")), name="static")
+mount_swipe(app, templates)
 
 COOKIE = "newsie_sid"
 _SOURCE_ID = re.compile(r"^[a-z0-9-]{2,40}$")
