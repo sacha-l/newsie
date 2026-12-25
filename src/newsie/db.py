@@ -245,6 +245,25 @@ class SourceRatingRow(Base):
     rated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class StanceTagRow(Base):
+    """Engine-ready agree/disagree labels from the France 2027 swipe UI."""
+
+    __tablename__ = "stance_tags"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    claim_id: Mapped[str] = mapped_column(String)
+    target_id: Mapped[str] = mapped_column(String)
+    target_kind: Mapped[str] = mapped_column(String)  # fact | position
+    stance: Mapped[str] = mapped_column(String)  # agree | disagree
+    session_id: Mapped[str] = mapped_column(String)
+    topic_slug: Mapped[str] = mapped_column(String, default="retraites")
+    claim_text: Mapped[str] = mapped_column(Text, default="")
+    target_text: Mapped[str] = mapped_column(Text, default="")
+    position_id: Mapped[str] = mapped_column(String, default="")
+    position_label: Mapped[str] = mapped_column(String, default="")
+    card_id: Mapped[str] = mapped_column(String, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 def make_engine(database_url: str) -> Any:
     url = database_url
     connect_args: dict[str, Any] = {}

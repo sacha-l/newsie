@@ -28,6 +28,7 @@ Update this file when something ships or when you want to capture a new idea (no
 | Social feeds per edition | shipped (poc/combined) | Bluesky, Mastodon, Reddit, X (token). Attention only. `data/social_fr.yaml` |
 | Keyless event grouping | shipped (poc/combined) | `LexicalEmbeddingProvider` when no OpenAI key |
 | Claim and origin backbone | shipped | Origins, evidence labels, span citations. Social posts are not evidence and are not built yet |
+| France 2027 swipe labeling UI | shipped | `/swipe`: Tinder-style agree/disagree on claim↔fact cards; tags in `stance_tags`; 10-party match after 7 swipes |
 
 ---
 
